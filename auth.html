@@ -1,0 +1,1408 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+    <title>NovaTrust Finance — Sign In / Register</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Outfit:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      :root {
+        --navy: #0b1426;
+        --blue: #1a3a8f;
+        --blue2: #2251c5;
+        --gold: #c9a84c;
+        --muted: #8892a4;
+        --border: #e2e8f0;
+        --success: #22c55e;
+        --error: #ef4444;
+      }
+      body {
+        font-family: "Outfit", sans-serif;
+        min-height: 100vh;
+        background: #f8f9fc;
+        display: flex;
+      }
+      h1,
+      h2,
+      h3 {
+        font-family: "Playfair Display", serif;
+      }
+
+      /* LOADER */
+      #loader {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        background: var(--navy);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+      }
+      .spin {
+        width: 70px;
+        height: 70px;
+        border-radius: 50%;
+        border: 3px solid rgba(255, 255, 255, 0.1);
+        border-top: 3px solid var(--gold);
+        animation: spin 0.8s linear infinite;
+        margin-bottom: 1rem;
+      }
+      .loader-logo {
+        font-family: "Playfair Display", serif;
+        font-size: 1.7rem;
+        font-weight: 700;
+        color: var(--gold);
+      }
+      .loader-logo em {
+        font-style: italic;
+        color: #fff;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      /* LEFT */
+      .left {
+        width: 42%;
+        background: linear-gradient(155deg, var(--navy), var(--blue), #0d1f4e);
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 3rem;
+        min-height: 100vh;
+        flex-shrink: 0;
+      }
+      .left-circle {
+        position: absolute;
+        width: 380px;
+        height: 380px;
+        border-radius: 50%;
+        background: radial-gradient(
+          circle,
+          rgba(201, 168, 76, 0.07),
+          transparent
+        );
+        top: -80px;
+        right: -100px;
+      }
+      .left-circle2 {
+        position: absolute;
+        width: 280px;
+        height: 280px;
+        border-radius: 50%;
+        background: radial-gradient(
+          circle,
+          rgba(26, 58, 143, 0.12),
+          transparent
+        );
+        bottom: -60px;
+        left: -60px;
+      }
+      .left-content {
+        position: relative;
+        z-index: 2;
+      }
+      .left-logo {
+        font-family: "Playfair Display", serif;
+        font-size: 1.9rem;
+        font-weight: 700;
+        color: var(--gold);
+        margin-bottom: 0.2rem;
+      }
+      .left-logo em {
+        font-style: italic;
+        color: #fff;
+      }
+      .left-sub {
+        font-size: 0.65rem;
+        color: rgba(255, 255, 255, 0.3);
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        margin-bottom: 2.5rem;
+      }
+      .left-title {
+        font-size: clamp(1.5rem, 2.5vw, 2rem);
+        color: #fff;
+        margin-bottom: 0.9rem;
+        line-height: 1.2;
+      }
+      .left-title em {
+        color: var(--gold);
+      }
+      .left-desc {
+        font-size: 0.83rem;
+        color: rgba(255, 255, 255, 0.48);
+        line-height: 1.8;
+        margin-bottom: 1.8rem;
+        max-width: 320px;
+      }
+      .left-feat {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        font-size: 0.8rem;
+        color: rgba(255, 255, 255, 0.58);
+        margin-bottom: 0.6rem;
+      }
+      .left-feat-icon {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.08);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.65rem;
+        flex-shrink: 0;
+      }
+
+      /* RIGHT */
+      .right {
+        flex: 1;
+        overflow-y: auto;
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+        padding: 2.5rem 2rem;
+      }
+      .form-box {
+        width: 100%;
+        max-width: 480px;
+        padding: 1rem 0;
+      }
+
+      /* TABS */
+      .tabs {
+        display: flex;
+        border-bottom: 2px solid var(--border);
+        margin-bottom: 2rem;
+      }
+      .tab {
+        padding: 0.58rem 1.4rem;
+        font-size: 0.86rem;
+        font-weight: 600;
+        color: var(--muted);
+        cursor: pointer;
+        border-bottom: 2px solid transparent;
+        margin-bottom: -2px;
+        transition: all 0.2s;
+      }
+      .tab.active {
+        color: var(--blue2);
+        border-bottom-color: var(--blue2);
+      }
+
+      /* STEP PROGRESS */
+      .step-bar {
+        display: flex;
+        align-items: center;
+        margin-bottom: 1.7rem;
+      }
+      .step-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        flex: 1;
+      }
+      .step-dot {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: #e2e8f0;
+        color: var(--muted);
+        font-size: 0.7rem;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s;
+      }
+      .step-dot.active {
+        background: var(--blue2);
+        color: #fff;
+      }
+      .step-dot.done {
+        background: var(--success);
+        color: #fff;
+      }
+      .step-lbl {
+        font-size: 0.58rem;
+        color: var(--muted);
+        margin-top: 0.28rem;
+        text-align: center;
+      }
+      .step-line {
+        flex: 1;
+        height: 2px;
+        background: #e2e8f0;
+        transition: background 0.3s;
+      }
+      .step-line.done {
+        background: var(--success);
+      }
+
+      /* FORM */
+      .step-panel {
+        display: none;
+      }
+      .step-panel.active {
+        display: block;
+      }
+      .form-head {
+        text-align: center;
+        margin-bottom: 1.4rem;
+      }
+      .form-head-icon {
+        width: 52px;
+        height: 52px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #e8f0ff, #d0e0ff);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.3rem;
+        margin: 0 auto 0.7rem;
+      }
+      .form-head h3 {
+        font-size: 1.15rem;
+        color: var(--navy);
+        margin-bottom: 0.25rem;
+      }
+      .form-head p {
+        font-size: 0.74rem;
+        color: var(--muted);
+      }
+      .fg {
+        margin-bottom: 0.82rem;
+      }
+      .fg label {
+        font-size: 0.63rem;
+        color: #64748b;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        display: block;
+        margin-bottom: 0.28rem;
+        font-weight: 600;
+      }
+      .fi {
+        width: 100%;
+        padding: 0.68rem 0.9rem;
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        color: var(--navy);
+        font-size: 0.86rem;
+        outline: none;
+        transition: border-color 0.2s;
+        font-family: "Outfit", sans-serif;
+      }
+      .fi:focus {
+        border-color: var(--blue2);
+      }
+      .fsel {
+        width: 100%;
+        padding: 0.68rem 0.9rem;
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        color: var(--navy);
+        font-size: 0.86rem;
+        outline: none;
+        cursor: pointer;
+        font-family: "Outfit", sans-serif;
+      }
+      .frow {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.75rem;
+      }
+
+      /* ACCOUNT TYPE */
+      .acct-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.7rem;
+        margin-bottom: 0.82rem;
+      }
+      .acct-card {
+        border: 2px solid var(--border);
+        border-radius: 10px;
+        padding: 0.9rem;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+      .acct-card:hover,
+      .acct-card.sel {
+        border-color: var(--blue2);
+      }
+      .acct-card.sel {
+        background: rgba(34, 81, 197, 0.04);
+      }
+      .acct-icon {
+        font-size: 1.4rem;
+        margin-bottom: 0.3rem;
+      }
+      .acct-name {
+        font-size: 0.79rem;
+        font-weight: 600;
+        color: var(--navy);
+      }
+      .acct-desc {
+        font-size: 0.65rem;
+        color: var(--muted);
+      }
+
+      /* CURRENCY */
+      .cur-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 0.42rem;
+        margin-bottom: 0.82rem;
+      }
+      .cur-btn {
+        border: 1px solid var(--border);
+        border-radius: 7px;
+        padding: 0.52rem 0.3rem;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.2s;
+        font-size: 0.72rem;
+        font-weight: 500;
+      }
+      .cur-btn:hover,
+      .cur-btn.sel {
+        border-color: var(--blue2);
+        color: var(--blue2);
+        background: rgba(34, 81, 197, 0.04);
+      }
+
+      /* PIN */
+      .pin-row {
+        display: flex;
+        gap: 0.5rem;
+        justify-content: center;
+        margin: 0.75rem 0;
+      }
+      .pin-box {
+        width: 46px;
+        height: 46px;
+        text-align: center;
+        font-size: 1.1rem;
+        font-weight: 700;
+        border: 2px solid var(--border);
+        border-radius: 8px;
+        outline: none;
+        font-family: "Outfit", sans-serif;
+        transition: border-color 0.2s;
+      }
+      .pin-box:focus {
+        border-color: var(--blue2);
+      }
+
+      /* PASSWORD STRENGTH */
+      .pw-wrap {
+        position: relative;
+      }
+      .pw-wrap .fi {
+        padding-right: 2.8rem;
+      }
+      .pw-eye {
+        position: absolute;
+        right: 0.8rem;
+        top: 50%;
+        transform: translateY(-50%);
+        background: none;
+        border: none;
+        cursor: pointer;
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+      .pw-bar-wrap {
+        height: 3px;
+        background: #e2e8f0;
+        border-radius: 2px;
+        margin-top: 0.35rem;
+        overflow: hidden;
+      }
+      .pw-bar {
+        height: 100%;
+        width: 0;
+        border-radius: 2px;
+        transition: all 0.3s;
+      }
+      .pw-bar.w {
+        width: 33%;
+        background: var(--error);
+      }
+      .pw-bar.m {
+        width: 66%;
+        background: var(--gold);
+      }
+      .pw-bar.s {
+        width: 100%;
+        background: var(--success);
+      }
+
+      /* BUTTONS */
+      .btn-primary {
+        width: 100%;
+        padding: 0.76rem;
+        background: linear-gradient(135deg, var(--blue), var(--blue2));
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        font-size: 0.88rem;
+        font-weight: 600;
+        cursor: pointer;
+        font-family: "Outfit", sans-serif;
+        transition: all 0.25s;
+      }
+      .btn-primary:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 8px 22px rgba(26, 58, 143, 0.28);
+      }
+      .btn-primary:disabled {
+        opacity: 0.6;
+        transform: none;
+        cursor: not-allowed;
+      }
+      .btn-back {
+        width: 100%;
+        padding: 0.7rem;
+        background: transparent;
+        border: 1px solid var(--border);
+        color: #64748b;
+        border-radius: 8px;
+        font-size: 0.85rem;
+        cursor: pointer;
+        font-family: "Outfit", sans-serif;
+        margin-top: 0.5rem;
+        transition: background 0.2s;
+      }
+      .btn-back:hover {
+        background: #f8fafc;
+      }
+      .alert {
+        padding: 0.68rem 0.88rem;
+        border-radius: 8px;
+        font-size: 0.78rem;
+        margin-bottom: 0.82rem;
+        display: none;
+        line-height: 1.5;
+      }
+      .alert.show {
+        display: block;
+      }
+      .alert.error {
+        background: rgba(239, 68, 68, 0.07);
+        border: 1px solid rgba(239, 68, 68, 0.2);
+        color: var(--error);
+      }
+      .alert.success {
+        background: rgba(34, 197, 94, 0.07);
+        border: 1px solid rgba(34, 197, 94, 0.2);
+        color: var(--success);
+      }
+      .form-foot {
+        text-align: center;
+        font-size: 0.79rem;
+        color: var(--muted);
+        margin-top: 1.1rem;
+      }
+      .form-foot a {
+        color: var(--blue2);
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      /* PIN OVERLAY */
+      #pin-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 500;
+        background: linear-gradient(135deg, var(--navy), var(--blue));
+        align-items: center;
+        justify-content: center;
+      }
+      #pin-overlay.show {
+        display: flex;
+      }
+      .pin-modal {
+        background: #fff;
+        border-radius: 18px;
+        padding: 2.5rem;
+        width: 100%;
+        max-width: 360px;
+        text-align: center;
+      }
+      .pin-modal-icon {
+        width: 64px;
+        height: 64px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--blue), var(--blue2));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.6rem;
+        margin: 0 auto 1.1rem;
+      }
+      .pin-modal h2 {
+        font-size: 1.3rem;
+        margin-bottom: 0.35rem;
+        color: var(--navy);
+      }
+      .pin-modal p {
+        font-size: 0.78rem;
+        color: var(--muted);
+        margin-bottom: 0.5rem;
+      }
+
+      @media (max-width: 768px) {
+        .left {
+          display: none;
+        }
+        .right {
+          padding: 2rem 1.2rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="loader">
+      <div class="spin"></div>
+      <div class="loader-logo">Nova<em>Trust</em></div>
+    </div>
+
+    <div class="left">
+      <div class="left-circle"></div>
+      <div class="left-circle2"></div>
+      <div class="left-content">
+        <div class="left-logo">Nova<em>Trust</em></div>
+        <div class="left-sub">Finance</div>
+        <h2 class="left-title" id="left-title">
+          Start Banking<br />with <em>Us Today</em>
+        </h2>
+        <p class="left-desc">
+          Create your NovaTrust Finance account in a few simple steps and enjoy
+          our full range of banking services.
+        </p>
+        <div class="left-feat">
+          <div class="left-feat-icon">&#128274;</div>
+          Industry-leading security
+        </div>
+        <div class="left-feat">
+          <div class="left-feat-icon">&#9889;</div>
+          Instant transfers worldwide
+        </div>
+        <div class="left-feat">
+          <div class="left-feat-icon">&#127758;</div>
+          Access from any device, 24/7
+        </div>
+        <div class="left-feat">
+          <div class="left-feat-icon">&#128179;</div>
+          Free virtual card on approval
+        </div>
+      </div>
+    </div>
+
+    <div class="right">
+      <div class="form-box">
+        <div class="tabs">
+          <div class="tab active" id="tab-login" onclick="showLogin()">
+            Sign In
+          </div>
+          <div class="tab" id="tab-reg" onclick="showReg()">Create Account</div>
+        </div>
+
+        <!-- LOGIN -->
+        <div id="login-form">
+          <div class="form-head">
+            <div class="form-head-icon">&#127970;</div>
+            <h3>Welcome Back</h3>
+            <p>Access your NovaTrust Finance account</p>
+          </div>
+          <div class="alert" id="login-alert"></div>
+          <div class="fg">
+            <label>Username or Email</label
+            ><input
+              class="fi"
+              id="l-user"
+              placeholder="Enter username or email"
+              onkeydown="if (event.key === 'Enter') doLogin();"
+            />
+          </div>
+          <div class="fg">
+            <label>Password</label>
+            <div class="pw-wrap">
+              <input
+                class="fi"
+                id="l-pass"
+                type="password"
+                placeholder="Enter password"
+                onkeydown="if (event.key === 'Enter') doLogin();"
+              /><button class="pw-eye" onclick="togglePw('l-pass', this)">
+                &#128065;
+              </button>
+            </div>
+          </div>
+          <div style="text-align: right; margin-bottom: 1rem">
+            <a href="#" style="font-size: 0.76rem; color: var(--blue2)"
+              >Forgot Password?</a
+            >
+          </div>
+          <button class="btn-primary" id="login-btn" onclick="doLogin()">
+            Sign In
+          </button>
+          <div class="form-foot">
+            Not enrolled? <a onclick="showReg()">Create Account</a>
+          </div>
+        </div>
+
+        <!-- REGISTER -->
+        <div id="reg-form" style="display: none">
+          <div class="step-bar" id="step-bar">
+            <div class="step-item">
+              <div class="step-dot active" id="sd1">1</div>
+              <div class="step-lbl">Personal</div>
+            </div>
+            <div class="step-line" id="sl1"></div>
+            <div class="step-item">
+              <div class="step-dot" id="sd2">2</div>
+              <div class="step-lbl">Contact</div>
+            </div>
+            <div class="step-line" id="sl2"></div>
+            <div class="step-item">
+              <div class="step-dot" id="sd3">3</div>
+              <div class="step-lbl">Account</div>
+            </div>
+            <div class="step-line" id="sl3"></div>
+            <div class="step-item">
+              <div class="step-dot" id="sd4">4</div>
+              <div class="step-lbl">Security</div>
+            </div>
+          </div>
+          <div class="alert" id="reg-alert"></div>
+
+          <!-- STEP 1 -->
+          <div class="step-panel active" id="sp1">
+            <div class="form-head">
+              <div class="form-head-icon">&#128100;</div>
+              <h3>Personal Information</h3>
+              <p>Provide your legal name as on official documents</p>
+            </div>
+            <div class="frow">
+              <div class="fg">
+                <label>First Name *</label
+                ><input class="fi" id="r-fname" placeholder="John" />
+              </div>
+              <div class="fg">
+                <label>Middle Name</label
+                ><input class="fi" id="r-mname" placeholder="David" />
+              </div>
+            </div>
+            <div class="frow">
+              <div class="fg">
+                <label>Last Name *</label
+                ><input class="fi" id="r-lname" placeholder="Smith" />
+              </div>
+              <div class="fg">
+                <label>Username *</label
+                ><input class="fi" id="r-user" placeholder="johnsmith" />
+              </div>
+            </div>
+            <div class="fg">
+              <label>Date of Birth</label
+              ><input class="fi" id="r-dob" type="date" />
+            </div>
+            <button class="btn-primary" onclick="goStep(2)">
+              Next &#8594;
+            </button>
+          </div>
+
+          <!-- STEP 2 -->
+          <div class="step-panel" id="sp2">
+            <div class="form-head">
+              <div class="form-head-icon">&#128231;</div>
+              <h3>Contact Information</h3>
+              <p>We'll use these details to communicate with you</p>
+            </div>
+            <div class="fg">
+              <label>Email Address *</label
+              ><input
+                class="fi"
+                id="r-email"
+                type="email"
+                placeholder="john@example.com"
+              />
+            </div>
+            <div class="fg">
+              <label>Phone Number *</label
+              ><input class="fi" id="r-phone" placeholder="+1 (234) 567-8901" />
+            </div>
+            <div class="fg">
+              <label>Country *</label>
+              <select class="fsel" id="r-country">
+                <option value="">Select your country</option>
+                <option>United States</option>
+                <option>United Kingdom</option>
+                <option>Canada</option>
+                <option>Australia</option>
+                <option>Germany</option>
+                <option>France</option>
+                <option>Nigeria</option>
+                <option>Ghana</option>
+                <option>Kenya</option>
+                <option>South Africa</option>
+                <option>India</option>
+                <option>Japan</option>
+                <option>Singapore</option>
+                <option>UAE</option>
+                <option>Saudi Arabia</option>
+                <option>Brazil</option>
+                <option>Mexico</option>
+                <option>Other</option>
+              </select>
+            </div>
+            <div class="fg">
+              <label>Referral Code (optional)</label
+              ><input class="fi" id="r-ref" placeholder="Enter referral code" />
+            </div>
+            <button class="btn-primary" onclick="goStep(3)">
+              Next &#8594;
+            </button>
+            <button class="btn-back" onclick="goStep(1)">&#8592; Back</button>
+          </div>
+
+          <!-- STEP 3 -->
+          <div class="step-panel" id="sp3">
+            <div class="form-head">
+              <div class="form-head-icon">&#127970;</div>
+              <h3>Account Setup</h3>
+              <p>Choose your account type, currency and PIN</p>
+            </div>
+            <div class="fg">
+              <label>Account Type *</label>
+              <div class="acct-grid">
+                <div
+                  class="acct-card sel"
+                  id="ac-checking"
+                  onclick="selAcct('Checking Account', 'ac-checking')"
+                >
+                  <div class="acct-icon">&#128179;</div>
+                  <div class="acct-name">Checking</div>
+                  <div class="acct-desc">Daily transactions</div>
+                </div>
+                <div
+                  class="acct-card"
+                  id="ac-savings"
+                  onclick="selAcct('Savings Account', 'ac-savings')"
+                >
+                  <div class="acct-icon">&#127970;</div>
+                  <div class="acct-name">Savings</div>
+                  <div class="acct-desc">Earn interest</div>
+                </div>
+              </div>
+            </div>
+            <div class="fg">
+              <label>Currency *</label>
+              <div class="cur-grid">
+                <div class="cur-btn sel" onclick="selCur(this, 'USD', '$')">
+                  USD ($)
+                </div>
+                <div class="cur-btn" onclick="selCur(this, 'GBP', '£')">
+                  GBP (£)
+                </div>
+                <div class="cur-btn" onclick="selCur(this, 'EUR', '€')">
+                  EUR (€)
+                </div>
+                <div class="cur-btn" onclick="selCur(this, 'AUD', 'A$')">
+                  AUD (A$)
+                </div>
+                <div class="cur-btn" onclick="selCur(this, 'CAD', 'C$')">
+                  CAD (C$)
+                </div>
+                <div class="cur-btn" onclick="selCur(this, 'NGN', '₦')">
+                  NGN (₦)
+                </div>
+                <div class="cur-btn" onclick="selCur(this, 'GHS', 'GH₵')">
+                  GHS (GH₵)
+                </div>
+                <div class="cur-btn" onclick="selCur(this, 'ZAR', 'R')">
+                  ZAR (R)
+                </div>
+                <div class="cur-btn" onclick="selCur(this, 'KES', 'KSh')">
+                  KES (KSh)
+                </div>
+                <div class="cur-btn" onclick="selCur(this, 'AED', 'AED')">
+                  AED
+                </div>
+                <div class="cur-btn" onclick="selCur(this, 'INR', '₹')">
+                  INR (₹)
+                </div>
+                <div class="cur-btn" onclick="selCur(this, 'JPY', '¥')">
+                  JPY (¥)
+                </div>
+              </div>
+            </div>
+            <div class="fg">
+              <label>Transaction PIN (4 digits) *</label>
+              <div class="pin-row">
+                <input
+                  class="pin-box"
+                  id="p1"
+                  maxlength="1"
+                  type="password"
+                  oninput="pm(this, 'p2')"
+                  onkeydown="pb(event, this, '')"
+                />
+                <input
+                  class="pin-box"
+                  id="p2"
+                  maxlength="1"
+                  type="password"
+                  oninput="pm(this, 'p3')"
+                  onkeydown="pb(event, this, 'p1')"
+                />
+                <input
+                  class="pin-box"
+                  id="p3"
+                  maxlength="1"
+                  type="password"
+                  oninput="pm(this, 'p4')"
+                  onkeydown="pb(event, this, 'p2')"
+                />
+                <input
+                  class="pin-box"
+                  id="p4"
+                  maxlength="1"
+                  type="password"
+                  oninput="pm(this, '')"
+                  onkeydown="pb(event, this, 'p3')"
+                />
+              </div>
+              <p
+                style="
+                  font-size: 0.7rem;
+                  color: var(--muted);
+                  text-align: center;
+                "
+              >
+                Required to authorize transactions
+              </p>
+            </div>
+            <button class="btn-primary" onclick="goStep(4)">
+              Next &#8594;
+            </button>
+            <button class="btn-back" onclick="goStep(2)">&#8592; Back</button>
+          </div>
+
+          <!-- STEP 4 -->
+          <div class="step-panel" id="sp4">
+            <div class="form-head">
+              <div class="form-head-icon">&#128274;</div>
+              <h3>Secure Your Account</h3>
+              <p>Create a strong password to protect your account</p>
+            </div>
+            <div class="fg">
+              <label>Password *</label>
+              <div class="pw-wrap">
+                <input
+                  class="fi"
+                  id="r-pass"
+                  type="password"
+                  placeholder="••••••••"
+                  oninput="checkPw()"
+                /><button class="pw-eye" onclick="togglePw('r-pass', this)">
+                  &#128065;
+                </button>
+              </div>
+              <div class="pw-bar-wrap">
+                <div class="pw-bar" id="pw-bar"></div>
+              </div>
+            </div>
+            <div class="fg">
+              <label>Confirm Password *</label>
+              <div class="pw-wrap">
+                <input
+                  class="fi"
+                  id="r-cpass"
+                  type="password"
+                  placeholder="••••••••"
+                /><button class="pw-eye" onclick="togglePw('r-cpass', this)">
+                  &#128065;
+                </button>
+              </div>
+              <div
+                id="pw-match"
+                style="font-size: 0.71rem; margin-top: 0.25rem"
+              ></div>
+            </div>
+            <div
+              style="
+                display: flex;
+                align-items: flex-start;
+                gap: 0.5rem;
+                margin-bottom: 0.9rem;
+              "
+            >
+              <input
+                type="checkbox"
+                id="r-terms"
+                style="margin-top: 0.22rem; cursor: pointer"
+              />
+              <label
+                for="r-terms"
+                style="font-size: 0.77rem; color: #64748b; cursor: pointer"
+                >I agree to the
+                <a href="#" style="color: var(--blue2)">Terms of Service</a> and
+                <a href="#" style="color: var(--blue2)"
+                  >Privacy Policy</a
+                ></label
+              >
+            </div>
+            <button class="btn-primary" id="reg-btn" onclick="doRegister()">
+              &#10003; Create Account
+            </button>
+            <button class="btn-back" onclick="goStep(3)">&#8592; Back</button>
+          </div>
+
+          <div class="form-foot">
+            Already have an account?
+            <a onclick="showLogin()">Sign in instead</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PIN OVERLAY -->
+    <div id="pin-overlay">
+      <div class="pin-modal">
+        <div class="pin-modal-icon">&#128272;</div>
+        <h2>Verify Your Identity</h2>
+        <p>Enter your 4-digit transaction PIN to continue</p>
+        <div
+          style="
+            font-size: 0.84rem;
+            font-weight: 600;
+            color: var(--navy);
+            margin-bottom: 1rem;
+          "
+          id="pin-user"
+        >
+          —
+        </div>
+        <div class="pin-row">
+          <input
+            class="pin-box"
+            id="vp1"
+            maxlength="1"
+            type="password"
+            oninput="pm(this, 'vp2')"
+            onkeydown="pb(event, this, '')"
+          />
+          <input
+            class="pin-box"
+            id="vp2"
+            maxlength="1"
+            type="password"
+            oninput="pm(this, 'vp3')"
+            onkeydown="pb(event, this, 'vp1')"
+          />
+          <input
+            class="pin-box"
+            id="vp3"
+            maxlength="1"
+            type="password"
+            oninput="pm(this, 'vp4')"
+            onkeydown="pb(event, this, 'vp2')"
+          />
+          <input
+            class="pin-box"
+            id="vp4"
+            maxlength="1"
+            type="password"
+            oninput="if (this.value) verifyPin();"
+            onkeydown="pb(event, this, 'vp3')"
+          />
+        </div>
+        <div
+          class="alert"
+          id="pin-alert"
+          style="margin-top: 0.8rem; text-align: left"
+        ></div>
+        <button
+          class="btn-primary"
+          id="pin-btn"
+          onclick="verifyPin()"
+          style="margin-top: 0.9rem"
+        >
+          Verify PIN
+        </button>
+        <p style="font-size: 0.7rem; color: var(--muted); margin-top: 0.9rem">
+          PIN verification protects your account from unauthorized access.
+        </p>
+      </div>
+    </div>
+
+    <script>
+      var API = "https://novas.onrender.com/api";
+      var selAcctVal = "Checking Account";
+      var selCurVal = "USD";
+      var pendingLogin = null;
+
+      // Hide loader immediately
+      document.addEventListener("DOMContentLoaded", function () {
+        var l = document.getElementById("loader");
+        if (l) l.style.display = "none";
+        var params = new URLSearchParams(location.search);
+        if (params.get("mode") === "register") showReg();
+        var tok = localStorage.getItem("nt_token");
+        if (tok) window.location.href = "dashboard.html";
+      });
+
+      function showLogin() {
+        document.getElementById("login-form").style.display = "block";
+        document.getElementById("reg-form").style.display = "none";
+        document.getElementById("tab-login").className = "tab active";
+        document.getElementById("tab-reg").className = "tab";
+        document.getElementById("left-title").innerHTML =
+          "Welcome<br>Back to <em>NovaTrust</em>";
+      }
+
+      function showReg() {
+        document.getElementById("login-form").style.display = "none";
+        document.getElementById("reg-form").style.display = "block";
+        document.getElementById("tab-login").className = "tab";
+        document.getElementById("tab-reg").className = "tab active";
+        document.getElementById("left-title").innerHTML =
+          "Start Banking<br>with <em>Us Today</em>";
+      }
+
+      function goStep(n) {
+        document.getElementById("reg-alert").className = "alert";
+        if (n === 2) {
+          var fn = document.getElementById("r-fname").value.trim();
+          var ln = document.getElementById("r-lname").value.trim();
+          var un = document.getElementById("r-user").value.trim();
+          if (!fn || !ln || !un) {
+            showAlert(
+              "reg-alert",
+              "Please fill in all required fields.",
+              "error",
+            );
+            return;
+          }
+        }
+        if (n === 3) {
+          var em = document.getElementById("r-email").value.trim();
+          var ph = document.getElementById("r-phone").value.trim();
+          var co = document.getElementById("r-country").value;
+          if (!em || !ph || !co) {
+            showAlert(
+              "reg-alert",
+              "Please fill in all contact details.",
+              "error",
+            );
+            return;
+          }
+          if (!/\S+@\S+\.\S+/.test(em)) {
+            showAlert(
+              "reg-alert",
+              "Please enter a valid email address.",
+              "error",
+            );
+            return;
+          }
+        }
+        if (n === 4) {
+          var pin = ["p1", "p2", "p3", "p4"]
+            .map(function (id) {
+              return document.getElementById(id).value;
+            })
+            .join("");
+          if (pin.length !== 4) {
+            showAlert(
+              "reg-alert",
+              "Please enter a 4-digit transaction PIN.",
+              "error",
+            );
+            return;
+          }
+        }
+        for (var i = 1; i <= 4; i++) {
+          var sp = document.getElementById("sp" + i);
+          var sd = document.getElementById("sd" + i);
+          var sl = document.getElementById("sl" + i);
+          if (sp) sp.className = "step-panel" + (i === n ? " active" : "");
+          if (sd) {
+            sd.className =
+              "step-dot" + (i < n ? " done" : i === n ? " active" : "");
+            sd.textContent = i < n ? "✓" : i;
+          }
+          if (sl) sl.className = "step-line" + (i < n ? " done" : "");
+        }
+      }
+
+      function selAcct(name, id) {
+        selAcctVal = name;
+        document.querySelectorAll(".acct-card").forEach(function (c) {
+          c.classList.remove("sel");
+        });
+        document.getElementById(id).classList.add("sel");
+      }
+
+      function selCur(el, code, sym) {
+        selCurVal = code;
+        document.querySelectorAll(".cur-btn").forEach(function (c) {
+          c.classList.remove("sel");
+        });
+        el.classList.add("sel");
+      }
+
+      function pm(el, nxt) {
+        el.value = el.value.replace(/[^0-9]/g, "");
+        if (el.value && nxt) {
+          var n = document.getElementById(nxt);
+          if (n) n.focus();
+        }
+      }
+
+      function pb(e, el, prv) {
+        if (e.key === "Backspace" && !el.value && prv) {
+          var p = document.getElementById(prv);
+          if (p) p.focus();
+        }
+      }
+
+      function togglePw(id, btn) {
+        var i = document.getElementById(id);
+        if (i.type === "password") {
+          i.type = "text";
+          btn.textContent = "🙈";
+        } else {
+          i.type = "password";
+          btn.textContent = "👁";
+        }
+      }
+
+      function checkPw() {
+        var p = document.getElementById("r-pass").value;
+        var bar = document.getElementById("pw-bar");
+        var score =
+          (p.length >= 8 ? 1 : 0) +
+          (/[A-Z]/.test(p) ? 1 : 0) +
+          (/[0-9]/.test(p) ? 1 : 0) +
+          (/[^A-Za-z0-9]/.test(p) ? 1 : 0);
+        bar.className =
+          "pw-bar" + (score <= 1 ? " w" : score <= 3 ? " m" : " s");
+        var cp = document.getElementById("r-cpass").value;
+        var m = document.getElementById("pw-match");
+        if (cp) {
+          m.textContent =
+            p === cp ? "✓ Passwords match" : "✗ Passwords do not match";
+          m.style.color = p === cp ? "var(--success)" : "var(--error)";
+        }
+      }
+
+      function showAlert(id, msg, type) {
+        var el = document.getElementById(id);
+        if (el) {
+          el.innerHTML = msg;
+          el.className = "alert show " + type;
+        }
+      }
+
+      async function doLogin() {
+        var u = document.getElementById("l-user").value.trim();
+        var p = document.getElementById("l-pass").value;
+        if (!u || !p) {
+          showAlert(
+            "login-alert",
+            "Enter your username/email and password.",
+            "error",
+          );
+          return;
+        }
+        var btn = document.getElementById("login-btn");
+        btn.disabled = true;
+        btn.textContent = "Signing in...";
+        try {
+          var r = await fetch(API + "/auth/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ username: u, password: p }),
+          });
+          var d = await r.json();
+          if (!r.ok) throw new Error(d.error);
+          pendingLogin = d;
+          if (d.user.has_pin) {
+            document.getElementById("pin-user").textContent =
+              d.user.first_name + " " + d.user.last_name;
+            document.getElementById("pin-overlay").className = "show";
+            document.getElementById("pin-overlay").style.display = "flex";
+            setTimeout(function () {
+              var vp = document.getElementById("vp1");
+              if (vp) vp.focus();
+            }, 100);
+          } else {
+            finishLogin(d);
+          }
+        } catch (e) {
+          showAlert(
+            "login-alert",
+            e.message || "Login failed. Please try again.",
+            "error",
+          );
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Sign In";
+        }
+      }
+
+      async function verifyPin() {
+        var pin = ["vp1", "vp2", "vp3", "vp4"]
+          .map(function (id) {
+            return document.getElementById(id).value;
+          })
+          .join("");
+        if (pin.length !== 4) {
+          showAlert("pin-alert", "Enter your 4-digit PIN.", "error");
+          return;
+        }
+        var btn = document.getElementById("pin-btn");
+        btn.disabled = true;
+        btn.textContent = "Verifying...";
+        try {
+          var r = await fetch(API + "/auth/verify-pin", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ user_id: pendingLogin.user.id, pin: pin }),
+          });
+          var d = await r.json();
+          if (!r.ok) throw new Error(d.error);
+          finishLogin(pendingLogin);
+        } catch (e) {
+          showAlert("pin-alert", e.message, "error");
+          ["vp1", "vp2", "vp3", "vp4"].forEach(function (id) {
+            var el = document.getElementById(id);
+            if (el) el.value = "";
+          });
+          var vp = document.getElementById("vp1");
+          if (vp) vp.focus();
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Verify PIN";
+        }
+      }
+
+      function finishLogin(data) {
+        localStorage.setItem("nt_token", data.token);
+        localStorage.setItem("nt_user", JSON.stringify(data.user));
+        window.location.href = "dashboard.html";
+      }
+
+      async function doRegister() {
+        var pass = document.getElementById("r-pass").value;
+        var cpass = document.getElementById("r-cpass").value;
+        var terms = document.getElementById("r-terms").checked;
+        if (!pass || !cpass) {
+          showAlert(
+            "reg-alert",
+            "Please enter and confirm your password.",
+            "error",
+          );
+          return;
+        }
+        if (pass !== cpass) {
+          showAlert("reg-alert", "Passwords do not match.", "error");
+          return;
+        }
+        if (pass.length < 8) {
+          showAlert(
+            "reg-alert",
+            "Password must be at least 8 characters.",
+            "error",
+          );
+          return;
+        }
+        if (!terms) {
+          showAlert(
+            "reg-alert",
+            "You must agree to the Terms of Service.",
+            "error",
+          );
+          return;
+        }
+        var pin = ["p1", "p2", "p3", "p4"]
+          .map(function (id) {
+            return document.getElementById(id).value;
+          })
+          .join("");
+        var btn = document.getElementById("reg-btn");
+        btn.disabled = true;
+        btn.textContent = "Creating Account...";
+        try {
+          var r = await fetch(API + "/auth/signup", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              first_name: document.getElementById("r-fname").value.trim(),
+              middle_name:
+                document.getElementById("r-mname").value.trim() || undefined,
+              last_name: document.getElementById("r-lname").value.trim(),
+              username: document.getElementById("r-user").value.trim(),
+              email: document.getElementById("r-email").value.trim(),
+              phone: document.getElementById("r-phone").value.trim(),
+              country: document.getElementById("r-country").value,
+              date_of_birth:
+                document.getElementById("r-dob").value || undefined,
+              referral_code:
+                document.getElementById("r-ref").value.trim() || undefined,
+              currency: selCurVal,
+              account_type: selAcctVal,
+              transaction_pin: pin,
+              password: pass,
+              confirm_password: cpass,
+            }),
+          });
+          var d = await r.json();
+          if (!r.ok) throw new Error(d.error);
+          localStorage.setItem("nt_token", d.token);
+          localStorage.setItem("nt_user", JSON.stringify(d.user));
+          showAlert(
+            "reg-alert",
+            "✓ Account created! Redirecting...",
+            "success",
+          );
+          setTimeout(function () {
+            window.location.href = "dashboard.html";
+          }, 1200);
+        } catch (e) {
+          showAlert(
+            "reg-alert",
+            e.message || "Registration failed. Please try again.",
+            "error",
+          );
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "✓ Create Account";
+        }
+      }
+    </script>
+  </body>
+</html>

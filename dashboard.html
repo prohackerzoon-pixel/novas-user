@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Dashboard — NovaTrust Finance</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+#loader{position:fixed;inset:0;z-index:9999;background:#0b1426;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;}
+.spin{width:70px;height:70px;border-radius:50%;border:3px solid rgba(255,255,255,.1);border-top:3px solid #c9a84c;animation:ldSpin .8s linear infinite;margin-bottom:1rem;}
+.loader-logo{font-family:"Playfair Display",serif;font-size:1.7rem;font-weight:700;color:#c9a84c;}
+.loader-logo em{font-style:italic;color:#fff;}
+@keyframes ldSpin{to{transform:rotate(360deg)}}
+
+
+
+
+
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+:root{--navy:#0b1426;--navy2:#111e35;--blue:#1a3a8f;--blue2:#2251c5;--blue-light:#e8f0ff;--gold:#c9a84c;--white:#f8f9fc;--muted:#8892a4;--border:#e2e8f0;--success:#22c55e;--error:#ef4444;--warning:#f59e0b;--info:#3b82f6;--sb:240px;}
+html,body{height:100%;font-family:"Outfit",sans-serif;background:var(--white);color:#1a2332;-webkit-font-smoothing:antialiased;overflow-x:hidden;}
+h1,h2,h3,h4{font-family:"Playfair Display",serif;}
+a{text-decoration:none;color:inherit;}
+button,input,select,textarea{font-family:"Outfit",sans-serif;}
+
+
+
+#app{display:flex;min-height:100vh;}
+.sb{width:var(--sb);background:#fff;border-right:1px solid var(--border);position:fixed;top:0;left:0;bottom:0;z-index:100;display:flex;flex-direction:column;overflow-y:auto;transition:transform .3s;}
+.sb-logo{padding:1.1rem 1.2rem;border-bottom:1px solid var(--border);font-family:"Playfair Display",serif;font-size:1.25rem;font-weight:700;color:var(--blue2);}
+.sb-logo em{font-style:italic;color:var(--navy);}
+.sb-user{padding:.8rem 1.2rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:.55rem;}
+.sb-av{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--blue2));display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;color:#fff;flex-shrink:0;overflow:hidden;}
+.sb-av img{width:100%;height:100%;object-fit:cover;}
+.sb-name{font-size:.8rem;font-weight:600;color:var(--navy);}
+.sb-acc{font-size:.65rem;color:var(--muted);}
+.sb-kyc-btn{font-size:.58rem;padding:.15rem .45rem;border-radius:4px;border:1px solid var(--error);color:var(--error);background:transparent;cursor:pointer;margin-top:.2rem;}
+.sb-nav{flex:1;padding:.4rem 0;}
+.sb-section{font-size:.58rem;color:var(--muted);letter-spacing:.15em;text-transform:uppercase;padding:.35rem 1.2rem;margin-top:.15rem;}
+.sb-item{display:flex;align-items:center;gap:.55rem;padding:.55rem 1.2rem;color:var(--muted);font-size:.79rem;font-weight:500;border-left:3px solid transparent;cursor:pointer;transition:all .2s;}
+.sb-item:hover{color:var(--navy);background:#f8fafc;}
+.sb-item.active{color:var(--blue2);border-left-color:var(--blue2);background:var(--blue-light);}
+.sb-icon{font-size:.82rem;width:15px;text-align:center;flex-shrink:0;}
+.sb-badge{margin-left:auto;background:var(--error);color:#fff;border-radius:10px;font-size:.52rem;font-weight:700;padding:.08rem .32rem;display:none;}
+.sb-badge.on{display:inline;}
+.hamburger{display:none;background:none;border:none;flex-direction:column;gap:4px;cursor:pointer;flex-shrink:0;}
+.hamburger span{width:20px;height:2px;background:var(--navy);border-radius:2px;display:block;}
+.main{margin-left:var(--sb);flex:1;display:flex;flex-direction:column;}
+.topbar{padding:.72rem 1.4rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:.6rem;background:#fff;position:sticky;top:0;z-index:50;}
+.topbar-title{font-family:"Playfair Display",serif;font-size:1.1rem;font-weight:600;flex:1;color:var(--navy);}
+.topbar-date{font-size:.7rem;color:var(--muted);}
+.topbar-bal{display:flex;align-items:center;gap:.4rem;padding:.28rem .7rem;background:var(--blue-light);border-radius:6px;font-size:.76rem;font-weight:600;color:var(--blue2);cursor:pointer;}
+.notif-btn{position:relative;background:none;border:none;cursor:pointer;font-size:.95rem;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;}
+.notif-dot{position:absolute;top:4px;right:4px;width:7px;height:7px;border-radius:50%;background:var(--error);display:none;}
+.notif-dot.on{display:block;}
+.content{padding:1.4rem;flex:1;}
+.panel{display:none;}.panel.active{display:block;}
+.bal-card{background:linear-gradient(135deg,var(--navy) 0%,var(--blue) 60%,var(--navy2) 100%);border-radius:16px;padding:1.6rem;color:#fff;margin-bottom:1.1rem;position:relative;overflow:hidden;}
+.bal-card::before{content:"";position:absolute;top:-50px;right:-50px;width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,.04);}
+.bal-label{font-size:.68rem;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:.12em;margin-bottom:.35rem;}
+.bal-amount{font-family:"Playfair Display",serif;font-size:2rem;font-weight:700;margin-bottom:.25rem;}
+.bal-acc{font-size:.75rem;color:rgba(255,255,255,.45);display:flex;align-items:center;gap:.45rem;}
+.bal-status{font-size:.6rem;padding:.15rem .45rem;border-radius:4px;background:rgba(239,68,68,.2);border:1px solid rgba(239,68,68,.3);color:#fca5a5;}
+.bal-status.active{background:rgba(34,197,94,.2);border-color:rgba(34,197,94,.3);color:#86efac;}
+.bal-actions{display:grid;grid-template-columns:repeat(4,1fr);gap:.55rem;margin-top:1.2rem;position:relative;z-index:1;}
+.bal-btn{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.1);border-radius:9px;padding:.6rem .2rem;text-align:center;cursor:pointer;transition:all .2s;color:#fff;}
+.bal-btn:hover{background:rgba(255,255,255,.16);}
+.bal-btn-icon{font-size:1rem;display:block;margin-bottom:.18rem;}
+.bal-btn-label{font-size:.63rem;font-weight:500;}
+.ov-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.9rem;margin-bottom:1.2rem;}
+.ov-card{background:#fff;border:1px solid var(--border);border-radius:11px;padding:1rem;display:flex;align-items:center;gap:.75rem;}
+.ov-icon{width:40px;height:40px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;}
+.ov-icon.blue{background:var(--blue-light);}.ov-icon.green{background:#dcfce7;}.ov-icon.red{background:#fee2e2;}.ov-icon.gold{background:#fef3c7;}
+.ov-val{font-family:"Playfair Display",serif;font-size:1.1rem;font-weight:700;color:var(--navy);}
+.ov-label{font-size:.68rem;color:var(--muted);}
+.card{background:#fff;border:1px solid var(--border);border-radius:11px;overflow:hidden;margin-bottom:1.1rem;}
+.card-header{padding:.85rem 1.1rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.card-title{font-size:.86rem;font-weight:600;color:var(--navy);}
+.wave-banner{border-radius:12px;overflow:hidden;margin-bottom:1.1rem;background:linear-gradient(135deg,var(--blue) 0%,var(--blue2) 100%);padding:1.4rem 1.4rem 2.4rem;position:relative;}
+.wave-banner::after{content:"";position:absolute;bottom:-1px;left:0;right:0;height:35px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 35'%3E%3Cpath fill='%23f8f9fc' d='M0,18 C360,0 720,35 1440,18 L1440,35 L0,35 Z'/%3E%3C/svg%3E") center/cover;}
+.wave-icon{width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;font-size:1.3rem;margin:0 auto .75rem;}
+.wave-title{font-family:"Playfair Display",serif;font-size:1.25rem;font-weight:700;color:#fff;text-align:center;margin-bottom:.25rem;}
+.wave-sub{font-size:.78rem;color:rgba(255,255,255,.6);text-align:center;}
+.f-group{margin-bottom:.8rem;}
+.f-group label{font-size:.64rem;color:#64748b;letter-spacing:.08em;text-transform:uppercase;display:block;margin-bottom:.3rem;font-weight:600;}
+.f-input{width:100%;padding:.68rem .92rem;background:#f8f9fc;border:1px solid var(--border);border-radius:8px;color:var(--navy);font-size:.86rem;outline:none;transition:border-color .2s;}
+.f-input:focus{border-color:var(--blue2);background:#fff;}
+.f-select{width:100%;padding:.68rem .92rem;background:#f8f9fc;border:1px solid var(--border);border-radius:8px;color:var(--navy);font-size:.86rem;outline:none;cursor:pointer;}
+.f-textarea{width:100%;padding:.68rem .92rem;background:#f8f9fc;border:1px solid var(--border);border-radius:8px;color:var(--navy);font-size:.86rem;outline:none;resize:vertical;min-height:72px;}
+.f-row{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;}
+.btn-primary{width:100%;padding:.76rem;background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff;border:none;border-radius:8px;font-size:.87rem;font-weight:600;cursor:pointer;transition:all .25s;display:flex;align-items:center;justify-content:center;gap:.4rem;}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(26,58,143,.22);}
+.btn-primary:disabled{opacity:.6;transform:none;cursor:not-allowed;}
+.btn-outline{width:100%;padding:.7rem;background:transparent;border:1px solid var(--border);color:#64748b;border-radius:8px;font-size:.84rem;cursor:pointer;transition:all .2s;}
+.btn-outline:hover{background:#f8fafc;}
+.btn-sm{padding:.35rem .85rem;border-radius:6px;font-size:.74rem;font-weight:600;cursor:pointer;border:none;transition:all .2s;}
+.alert{padding:.66rem .86rem;border-radius:8px;font-size:.78rem;margin-bottom:.82rem;display:none;line-height:1.5;}
+.alert.show{display:block;}
+.alert.error{background:rgba(239,68,68,.07);border:1px solid rgba(239,68,68,.2);color:var(--error);}
+.alert.success{background:rgba(34,197,94,.07);border:1px solid rgba(34,197,94,.2);color:var(--success);}
+.alert.info{background:rgba(59,130,246,.07);border:1px solid rgba(59,130,246,.2);color:var(--info);}
+table{width:100%;border-collapse:collapse;}
+th{padding:.62rem .95rem;text-align:left;font-size:.61rem;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;border-bottom:1px solid var(--border);}
+td{padding:.68rem .95rem;font-size:.78rem;color:#374151;border-bottom:1px solid #f8fafc;}
+tr:last-child td{border-bottom:none;}
+.badge{display:inline-flex;align-items:center;padding:.18rem .55rem;border-radius:20px;font-size:.65rem;font-weight:600;}
+.badge.pending{background:#fef3c7;color:#92400e;}.badge.completed,.badge.approved,.badge.active{background:#dcfce7;color:#166534;}.badge.rejected{background:#fee2e2;color:#991b1b;}.badge.processing{background:#dbeafe;color:#1e40af;}
+.pin-inputs{display:flex;gap:.45rem;justify-content:center;margin:.8rem 0;}
+.pin-input{width:46px;height:46px;text-align:center;font-size:1.1rem;font-weight:700;border:2px solid var(--border);border-radius:8px;outline:none;transition:border-color .2s;}
+.pin-input:focus{border-color:var(--blue2);}
+.chat-container{height:calc(100vh - 190px);background:#fff;border-radius:12px;border:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden;}
+.chat-header-bar{padding:.85rem 1.1rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:.65rem;flex-shrink:0;}
+.chat-av{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--blue2));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:.75rem;}
+.chat-msgs{flex:1;overflow-y:auto;padding:.9rem;display:flex;flex-direction:column;gap:.55rem;background:#f8f9fc;}
+.msg{display:flex;flex-direction:column;max-width:78%;}
+.msg.mine{align-self:flex-end;align-items:flex-end;}.msg.theirs{align-self:flex-start;align-items:flex-start;}
+.bubble{padding:.6rem .85rem;border-radius:12px;font-size:.8rem;line-height:1.6;word-break:break-word;}
+.msg.mine .bubble{background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff;border-radius:12px 12px 2px 12px;}
+.msg.theirs .bubble{background:#fff;color:#374151;border:1px solid var(--border);border-radius:12px 12px 12px 2px;}
+.msg.theirs .bubble.code-bubble{background:#f0fdf4;border-color:#bbf7d0;font-family:monospace;}
+.msg-time{font-size:.58rem;color:var(--muted);margin-top:.12rem;}
+.copy-btn{background:rgba(34,81,197,.1);border:1px solid rgba(34,81,197,.15);border-radius:4px;padding:.12rem .42rem;font-size:.62rem;color:var(--blue2);cursor:pointer;margin-left:.25rem;}
+.copy-btn:hover{background:rgba(34,81,197,.2);}
+.chat-input-area{padding:.7rem .85rem;border-top:1px solid var(--border);display:flex;gap:.55rem;flex-shrink:0;background:#fff;}
+.chat-input{flex:1;padding:.58rem .82rem;border:1px solid var(--border);border-radius:8px;font-size:.82rem;outline:none;resize:none;}
+.chat-input:focus{border-color:var(--blue2);}
+.chat-send-btn{padding:.58rem 1rem;background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:.8rem;font-weight:600;}
+.wd-steps{display:flex;gap:0;margin-bottom:1.3rem;background:#f8f9fc;border-radius:9px;padding:.35rem;}
+.wd-step{flex:1;text-align:center;padding:.45rem .25rem;border-radius:6px;transition:all .2s;}
+.wd-step.active{background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.07);}
+.wd-step.done .wd-step-lbl,.wd-step.active .wd-step-lbl{color:var(--blue2);}
+.wd-step.done .wd-step-lbl{color:var(--success);}
+.wd-step-icon{font-size:.85rem;display:block;margin-bottom:.12rem;}
+.wd-step-lbl{font-size:.58rem;font-weight:500;color:var(--muted);}
+.wd-body{display:none;}.wd-body.active{display:block;}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:1000;display:none;align-items:center;justify-content:center;padding:1rem;}
+.modal-overlay.open{display:flex;}
+.modal{background:#fff;border-radius:16px;width:100%;max-width:460px;max-height:90vh;overflow-y:auto;box-shadow:0 24px 64px rgba(0,0,0,.2);}
+.modal-header{padding:1.1rem 1.3rem;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;}
+.modal-title{font-size:.92rem;font-weight:600;color:var(--navy);}
+.modal-close{background:none;border:none;font-size:1.1rem;cursor:pointer;color:var(--muted);width:26px;height:26px;display:flex;align-items:center;justify-content:center;border-radius:50%;}
+.modal-close:hover{background:#f1f5f9;}
+.modal-body{padding:1.3rem;}
+#toasts{position:fixed;top:1rem;right:1rem;z-index:9999;display:flex;flex-direction:column;gap:.45rem;}
+.toast{background:#fff;border:1px solid var(--border);border-radius:10px;padding:.72rem .95rem;box-shadow:0 8px 24px rgba(0,0,0,.1);display:flex;align-items:center;gap:.55rem;min-width:250px;animation:toastIn .3s ease;font-size:.79rem;}
+.toast.success{border-left:3px solid var(--success);}.toast.error{border-left:3px solid var(--error);}.toast.info{border-left:3px solid var(--info);}
+@keyframes toastIn{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+.plans-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.9rem;margin-bottom:1.1rem;}
+.plan-card{border:2px solid var(--border);border-radius:11px;padding:1.1rem;text-align:center;cursor:pointer;transition:all .25s;}
+.plan-card:hover{border-color:var(--blue2);background:rgba(34,81,197,.02);}
+.plan-rate{font-family:"Playfair Display",serif;font-size:1.7rem;font-weight:700;color:var(--blue2);}
+.plan-name{font-size:.83rem;font-weight:600;color:var(--navy);margin:.25rem 0 .18rem;}
+.plan-dur{font-size:.7rem;color:var(--muted);}
+.v-card{background:linear-gradient(135deg,#0b1426 0%,#1a3a8f 50%,#2251c5 100%);border-radius:16px;padding:1.7rem;color:#fff;max-width:360px;margin:0 auto 1.3rem;position:relative;overflow:hidden;}
+.v-card::before{content:"";position:absolute;top:-25px;right:-25px;width:110px;height:110px;border-radius:50%;background:rgba(255,255,255,.05);}
+.v-card-num{font-size:1rem;letter-spacing:.18em;margin:1.1rem 0 .75rem;font-family:monospace;}
+.v-card-footer{display:flex;justify-content:space-between;align-items:flex-end;}
+.v-card-holder{font-size:.8rem;font-weight:600;}
+.v-card-expiry{text-align:right;font-size:.7rem;opacity:.7;}
+.activity-popup{position:fixed;bottom:1.1rem;right:1.1rem;z-index:290;background:#fff;border:1px solid var(--border);border-radius:12px;padding:.8rem 1rem;display:flex;align-items:center;gap:.7rem;box-shadow:0 12px 36px rgba(0,0,0,.1);transform:translateX(120%);opacity:0;transition:all .5s cubic-bezier(.34,1.56,.64,1);pointer-events:none;max-width:270px;}
+.activity-popup.show{transform:translateX(0);opacity:1;}
+.ap-av{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--blue2));display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;color:#fff;flex-shrink:0;}
+@media(max-width:900px){.sb{transform:translateX(-100%);}.sb.open{transform:translateX(0);}.main{margin-left:0;}.hamburger{display:flex;}.ov-grid{grid-template-columns:1fr 1fr;}.plans-grid{grid-template-columns:1fr;}.f-row{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<div id="loader"><div class="spin"></div><div class="loader-logo">Nova<em>Trust</em></div></div>
+<div id="toasts"></div>
+<div id="app">
+  <div class="sb" id="sb">
+    <div class="sb-logo">Nova<em>Trust</em></div>
+    <div class="sb-user">
+      <div class="sb-av" id="sb-av">NT</div>
+      <div style="min-width:0">
+        <div class="sb-name" id="sb-name">Loading...</div>
+        <div class="sb-acc" id="sb-acc">ID: —</div>
+        <button class="sb-kyc-btn" id="sb-kyc" onclick="nav('kyc')">⚠ Verify KYC</button>
+        <div style="display:flex;gap:.3rem;margin-top:.3rem">
+          <button style="flex:1;padding:.25rem;border-radius:4px;font-size:.6rem;font-weight:600;cursor:pointer;border:1px solid var(--border);color:#64748b;background:transparent" onclick="nav('settings')">Profile</button>
+          <button style="flex:1;padding:.25rem;border-radius:4px;font-size:.6rem;font-weight:600;cursor:pointer;border:1px solid rgba(239,68,68,.2);color:var(--error);background:transparent" onclick="doLogout()">Logout</button>
+        </div>
+      </div>
+    </div>
+    <div class="sb-nav">
+      <div class="sb-section">Main Menu</div>
+      <div class="sb-item active" onclick="nav('dashboard')"><span class="sb-icon">&#127968;</span>Dashboard</div>
+      <div class="sb-item" onclick="nav('transactions')"><span class="sb-icon">&#128200;</span>Transactions</div>
+      <div class="sb-item" onclick="nav('cards')"><span class="sb-icon">&#128179;</span>Cards</div>
+      <div class="sb-section">Transfers</div>
+      <div class="sb-item" onclick="nav('local')"><span class="sb-icon">&#128228;</span>Local Transfer</div>
+      <div class="sb-item" onclick="nav('international')"><span class="sb-icon">&#127758;</span>International Wire</div>
+      <div class="sb-item" onclick="nav('deposit')"><span class="sb-icon">&#128176;</span>Deposit</div>
+      <div class="sb-item" onclick="nav('withdraw')"><span class="sb-icon">&#127967;</span>Withdraw</div>
+      <div class="sb-section">Services</div>
+      <div class="sb-item" onclick="nav('loans')"><span class="sb-icon">&#128181;</span>Loan Request</div>
+      <div class="sb-item" onclick="nav('loan-history')"><span class="sb-icon">&#128336;</span>Loan History</div>
+      <div class="sb-item" onclick="nav('savings')"><span class="sb-icon">&#128202;</span>Savings Plans</div>
+      <div class="sb-item" onclick="nav('irs')"><span class="sb-icon">&#128203;</span>IRS Tax Refund</div>
+      <div class="sb-section">Account</div>
+      <div class="sb-item" onclick="nav('kyc')"><span class="sb-icon">&#129330;</span>Verify Account</div>
+      <div class="sb-item" onclick="nav('settings')"><span class="sb-icon">&#9881;&#65039;</span>Settings</div>
+      <div class="sb-item" onclick="nav('notifications')"><span class="sb-icon">&#128276;</span>Notifications<span class="sb-badge" id="notif-badge">0</span></div>
+      <div class="sb-section">Support</div>
+      <div class="sb-item" onclick="nav('admin-chat')"><span class="sb-icon">&#128172;</span>Admin Chat<span class="sb-badge" id="achat-badge">0</span></div>
+      <div class="sb-item" onclick="nav('support-chat')"><span class="sb-icon">&#127911;</span>Support Chat<span class="sb-badge" id="schat-badge">0</span></div>
+      <div class="sb-item" onclick="nav('ticket')"><span class="sb-icon">&#127915;</span>Support Ticket</div>
+    </div>
+    <div style="padding:.7rem 1.2rem;border-top:1px solid var(--border);font-size:.6rem;color:var(--muted)">NovaTrust Finance v1.0</div>
+  </div>
+
+  <div class="main">
+    <div class="topbar">
+      <button class="hamburger" onclick="document.getElementById('sb').classList.toggle('open')"><span></span><span></span><span></span></button>
+      <div class="topbar-title" id="topbar-title">Dashboard</div>
+      <div class="topbar-date" id="topbar-date"></div>
+      <div class="topbar-bal" onclick="nav('dashboard')">&#128188; <span id="tb-bal">$0.00</span></div>
+      <button class="notif-btn" onclick="nav('notifications')">&#128276;<div class="notif-dot" id="notif-dot"></div></button>
+      <div class="sb-av" id="top-av" style="cursor:pointer;width:32px;height:32px;font-size:.7rem" onclick="nav('settings')">NT</div>
+    </div>
+    <div class="content">
+
+      <!-- DASHBOARD -->
+      <div class="panel active" id="p-dashboard">
+        <div class="bal-card">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;position:relative;z-index:1">
+            <div>
+              <div class="bal-label">Available Balance</div>
+              <div class="bal-amount" id="d-bal">$0.00</div>
+              <div class="bal-acc"><span id="d-accnum">Account #—</span><span class="bal-status" id="d-status">Inactive</span></div>
+            </div>
+            <div style="text-align:right">
+              <div style="font-size:.66rem;color:rgba(255,255,255,.4)">Good <span id="d-greeting">Day</span></div>
+              <div style="font-size:.9rem;font-weight:600;margin-top:.18rem" id="d-name">—</div>
+              <div style="font-size:.68rem;color:rgba(255,255,255,.4);margin-top:.12rem" id="d-time">—</div>
+            </div>
+          </div>
+          <div class="bal-actions">
+            <div class="bal-btn" onclick="nav('local')"><span class="bal-btn-icon">&#128228;</span><span class="bal-btn-label">Send Money</span></div>
+            <div class="bal-btn" onclick="nav('deposit')"><span class="bal-btn-icon">&#128176;</span><span class="bal-btn-label">Deposit</span></div>
+            <div class="bal-btn" onclick="nav('transactions')"><span class="bal-btn-icon">&#128200;</span><span class="bal-btn-label">History</span></div>
+            <div class="bal-btn" onclick="nav('cards')"><span class="bal-btn-icon">&#128179;</span><span class="bal-btn-label">Cards</span></div>
+          </div>
+        </div>
+        <div class="ov-grid">
+          <div class="ov-card"><div class="ov-icon blue">&#128229;</div><div><div class="ov-val" id="d-income">$0</div><div class="ov-label">Monthly Income</div></div></div>
+          <div class="ov-card"><div class="ov-icon red">&#128228;</div><div><div class="ov-val" id="d-out">$0</div><div class="ov-label">Monthly Outgoing</div></div></div>
+          <div class="ov-card"><div class="ov-icon gold">&#8987;</div><div><div class="ov-val" id="d-pend">$0</div><div class="ov-label">Pending</div></div></div>
+          <div class="ov-card"><div class="ov-icon green">&#127919;</div><div><div class="ov-val">$500K</div><div class="ov-label">Tx Limit</div></div></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.1rem">
+          <div class="card">
+            <div class="card-header"><div class="card-title">Recent Transactions</div><a onclick="nav('transactions')" style="font-size:.73rem;color:var(--blue2);cursor:pointer">View all</a></div>
+            <div style="overflow-x:auto"><table><tbody id="d-txns"><tr><td colspan="4" style="text-align:center;padding:1.5rem;color:var(--muted)">No transactions yet.</td></tr></tbody></table></div>
+          </div>
+          <div>
+            <div class="card" style="margin-bottom:.9rem"><div style="padding:1rem">
+              <div style="font-size:.85rem;font-weight:600;color:var(--navy);margin-bottom:.75rem">Quick Transfer</div>
+              <div onclick="nav('local')" style="display:flex;align-items:center;gap:.6rem;padding:.6rem;border-radius:8px;border:1px solid var(--border);cursor:pointer;margin-bottom:.45rem" onmouseover="this.style.borderColor='var(--blue2)'" onmouseout="this.style.borderColor='var(--border)'"><div style="width:30px;height:30px;border-radius:7px;background:var(--blue-light);display:flex;align-items:center;justify-content:center">&#128228;</div><div><div style="font-size:.79rem;font-weight:600;color:var(--navy)">Local Transfer</div><div style="font-size:.67rem;color:var(--muted)">0% handling charges</div></div><span style="margin-left:auto;color:var(--muted)">&#8250;</span></div>
+              <div onclick="nav('international')" style="display:flex;align-items:center;gap:.6rem;padding:.6rem;border-radius:8px;border:1px solid var(--border);cursor:pointer" onmouseover="this.style.borderColor='var(--blue2)'" onmouseout="this.style.borderColor='var(--border)'"><div style="width:30px;height:30px;border-radius:7px;background:#dcfce7;display:flex;align-items:center;justify-content:center">&#127758;</div><div><div style="font-size:.79rem;font-weight:600;color:var(--navy)">International</div><div style="font-size:.67rem;color:var(--muted)">Global reach, 0% fee</div></div><span style="margin-left:auto;color:var(--muted)">&#8250;</span></div>
+            </div></div>
+            <div class="card"><div style="padding:1rem">
+              <div style="font-size:.85rem;font-weight:600;color:var(--navy);margin-bottom:.5rem">Need Help?</div>
+              <p style="font-size:.75rem;color:var(--muted);margin-bottom:.75rem">Our support team is available 24/7.</p>
+              <button class="btn-primary" onclick="nav('admin-chat')" style="font-size:.79rem;padding:.56rem;margin-bottom:.42rem">&#128172; Admin Chat (Money)</button>
+              <button class="btn-outline" onclick="nav('support-chat')" style="font-size:.79rem;padding:.53rem">&#127911; Support Chat</button>
+            </div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TRANSACTIONS -->
+      <div class="panel" id="p-transactions">
+        <div class="card"><div class="card-header"><div class="card-title">Transaction History</div><button class="btn-sm" style="background:var(--blue-light);color:var(--blue2)" onclick="loadTxns()">Refresh</button></div>
+        <div style="overflow-x:auto"><table><thead><tr><th>Amount</th><th>Type</th><th>Status</th><th>Ref ID</th><th>Description</th><th>Date</th></tr></thead><tbody id="txn-body"><tr><td colspan="6" style="text-align:center;padding:2rem;color:var(--muted)">Loading...</td></tr></tbody></table></div></div>
+      </div>
+
+      <!-- CARDS -->
+      <div class="panel" id="p-cards">
+        <div class="wave-banner"><div class="wave-icon">&#128179;</div><div class="wave-title">Virtual Cards</div><div class="wave-sub">Secure online payments worldwide</div></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.3rem;max-width:680px">
+          <div><div id="card-display"></div><button class="btn-primary" onclick="applyCard()" style="font-size:.84rem">+ Apply for Card</button></div>
+          <div><h4 style="font-size:.88rem;margin-bottom:.9rem;color:var(--navy)">How Virtual Cards Work</h4>
+            <div style="display:flex;flex-direction:column;gap:.7rem">
+              <div style="display:flex;gap:.6rem;align-items:flex-start"><div style="width:27px;height:27px;border-radius:50%;background:var(--blue2);color:#fff;display:flex;align-items:center;justify-content:center;font-size:.74rem;font-weight:700;flex-shrink:0">1</div><div><div style="font-size:.81rem;font-weight:600;color:var(--navy)">Apply</div><div style="font-size:.73rem;color:var(--muted)">Complete the application form.</div></div></div>
+              <div style="display:flex;gap:.6rem;align-items:flex-start"><div style="width:27px;height:27px;border-radius:50%;background:var(--blue2);color:#fff;display:flex;align-items:center;justify-content:center;font-size:.74rem;font-weight:700;flex-shrink:0">2</div><div><div style="font-size:.81rem;font-weight:600;color:var(--navy)">Activate</div><div style="font-size:.73rem;color:var(--muted)">Admin approves your card.</div></div></div>
+              <div style="display:flex;gap:.6rem;align-items:flex-start"><div style="width:27px;height:27px;border-radius:50%;background:var(--blue2);color:#fff;display:flex;align-items:center;justify-content:center;font-size:.74rem;font-weight:700;flex-shrink:0">3</div><div><div style="font-size:.81rem;font-weight:600;color:var(--navy)">Use</div><div style="font-size:.73rem;color:var(--muted)">Use for online payments anywhere.</div></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LOCAL TRANSFER -->
+      <div class="panel" id="p-local">
+        <div class="wave-banner"><div class="wave-icon">&#128228;</div><div class="wave-title">Local Bank Transfer</div><div class="wave-sub">Send money to any NovaTrust account securely</div></div>
+        <div style="max-width:520px">
+          <div class="card"><div style="padding:1.4rem">
+            <div style="background:var(--blue-light);border-radius:8px;padding:.78rem;margin-bottom:1.1rem;font-size:.79rem;color:var(--blue2)">&#128188; Balance: <strong id="local-bal">$0.00</strong> &nbsp;<span style="color:var(--muted)">Available</span></div>
+            <div class="alert" id="local-alert"></div>
+            <div class="f-group"><label>Transfer Amount</label><input class="f-input" id="lt-amt" type="number" placeholder="0.00" min="1" oninput="showFee(this.value,'lt-fee','lt-net','lt-fee-box',user)"/></div>
+            <div id="lt-fee-box" style="display:none;background:#f8f9fc;border-radius:8px;padding:.76rem;margin-bottom:.8rem;font-size:.77rem">
+              <div style="display:flex;justify-content:space-between;margin-bottom:.22rem"><span style="color:var(--muted)">Amount</span><span id="lt-fee" style="font-weight:600"></span></div>
+              <div style="display:flex;justify-content:space-between;border-top:1px solid var(--border);padding-top:.22rem;margin-top:.22rem"><span style="color:var(--muted)">Recipient Gets</span><span id="lt-net" style="font-weight:600;color:var(--success)"></span></div>
+            </div>
+            <div class="f-group"><label>Account Number</label>
+              <div style="display:flex;gap:.42rem"><input class="f-input" id="lt-accnum" placeholder="Enter account number" oninput="document.getElementById('lt-recip').style.display='none'"/><button class="btn-sm btn-primary" style="white-space:nowrap;padding:.6rem .85rem" onclick="lookupAcc()">Lookup</button></div>
+              <div id="lt-recip" style="font-size:.75rem;color:var(--success);margin-top:.28rem;display:none"></div>
+            </div>
+            <div class="f-group"><label>Bank Name</label><input class="f-input" id="lt-bank" placeholder="Enter bank name"/></div>
+            <div class="f-group"><label>Transfer Type</label><select class="f-select" id="lt-type"><option>Online Banking</option><option>Wire Transfer</option><option>ACH Transfer</option></select></div>
+            <div class="f-group"><label>Description (optional)</label><textarea class="f-textarea" id="lt-desc" rows="2" placeholder="Transaction description..." style="min-height:52px"></textarea></div>
+            <div class="f-group"><label>Transaction PIN</label>
+              <div style="display:flex;gap:.38rem;margin:.38rem 0">
+                <input class="pin-input" id="tp1" maxlength="1" type="password" oninput="pinMove(this,'tp2')" onkeydown="pinBack(event,this,'')"/>
+                <input class="pin-input" id="tp2" maxlength="1" type="password" oninput="pinMove(this,'tp3')" onkeydown="pinBack(event,this,'tp1')"/>
+                <input class="pin-input" id="tp3" maxlength="1" type="password" oninput="pinMove(this,'tp4')" onkeydown="pinBack(event,this,'tp2')"/>
+                <input class="pin-input" id="tp4" maxlength="1" type="password" oninput="pinMove(this,'')" onkeydown="pinBack(event,this,'tp3')"/>
+              </div>
+            </div>
+            <button class="btn-primary" onclick="previewTransfer()">Preview Transfer</button>
+            <button class="btn-outline" onclick="nav('dashboard')" style="margin-top:.42rem">&#8592; Back</button>
+          </div></div>
+        </div>
+      </div>
+
+      <!-- INTERNATIONAL -->
+      <div class="panel" id="p-international">
+        <div class="wave-banner"><div class="wave-icon">&#127758;</div><div class="wave-title">International Transfer</div><div class="wave-sub">Select your preferred transfer method</div></div>
+        <div class="alert" id="intl-alert" style="max-width:520px"></div>
+        <div id="intl-methods" style="display:grid;grid-template-columns:repeat(3,1fr);gap:.85rem;max-width:640px;margin-bottom:1.2rem">
+          <div class="card" style="cursor:pointer;border:2px solid var(--border)" onclick="selectIntl('Wire Transfer',this)"><div style="padding:1rem;text-align:center"><div style="font-size:1.6rem;margin-bottom:.4rem">&#127970;</div><div style="font-size:.81rem;font-weight:600;color:var(--navy)">Wire Transfer</div><div style="font-size:.69rem;color:var(--muted)">Direct bank transfer</div></div></div>
+          <div class="card" style="cursor:pointer;border:2px solid var(--border)" onclick="selectIntl('Cryptocurrency',this)"><div style="padding:1rem;text-align:center"><div style="font-size:1.6rem;margin-bottom:.4rem">&#8383;</div><div style="font-size:.81rem;font-weight:600;color:var(--navy)">Cryptocurrency</div><div style="font-size:.69rem;color:var(--muted)">Crypto wallet</div></div></div>
+          <div class="card" style="cursor:pointer;border:2px solid var(--border)" onclick="selectIntl('PayPal',this)"><div style="padding:1rem;text-align:center"><div style="font-size:1.6rem;margin-bottom:.4rem">&#127837;</div><div style="font-size:.81rem;font-weight:600;color:var(--navy)">PayPal</div><div style="font-size:.69rem;color:var(--muted)">PayPal transfer</div></div></div>
+          <div class="card" style="cursor:pointer;border:2px solid var(--border)" onclick="selectIntl('Wise Transfer',this)"><div style="padding:1rem;text-align:center"><div style="font-size:1.6rem;margin-bottom:.4rem">&#128260;</div><div style="font-size:.81rem;font-weight:600;color:var(--navy)">Wise</div><div style="font-size:.69rem;color:var(--muted)">Lower fees</div></div></div>
+          <div class="card" style="cursor:pointer;border:2px solid var(--border)" onclick="selectIntl('Cash App',this)"><div style="padding:1rem;text-align:center"><div style="font-size:1.6rem;margin-bottom:.4rem">&#128154;</div><div style="font-size:.81rem;font-weight:600;color:var(--navy)">Cash App</div><div style="font-size:.69rem;color:var(--muted)">Quick Cash App</div></div></div>
+          <div class="card" style="cursor:pointer;border:2px solid var(--border)" onclick="selectIntl('Other',this)"><div style="padding:1rem;text-align:center"><div style="font-size:1.6rem;margin-bottom:.4rem">&#8943;</div><div style="font-size:.81rem;font-weight:600;color:var(--navy)">More</div><div style="font-size:.69rem;color:var(--muted)">Zelle, Venmo, Revolut</div></div></div>
+        </div>
+        <div id="intl-form" style="display:none;max-width:520px"><div class="card"><div style="padding:1.4rem">
+          <h4 style="font-size:.9rem;margin-bottom:1.1rem;color:var(--navy)">Transfer via <span id="intl-method" style="color:var(--blue2)">-</span></h4>
+          <div class="f-group"><label>Amount</label><input class="f-input" id="ii-amt" type="number" placeholder="0.00" min="1"/></div>
+          <div class="f-group"><label>Recipient Name</label><input class="f-input" id="ii-name" placeholder="Full name"/></div>
+          <div class="f-group"><label>Account / Wallet Address</label><input class="f-input" id="ii-account" placeholder="Bank account, wallet, or username"/></div>
+          <div class="f-group"><label>Country</label><input class="f-input" id="ii-country" placeholder="Destination country"/></div>
+          <div class="f-group"><label>Description (optional)</label><input class="f-input" id="ii-desc" placeholder="Purpose of transfer"/></div>
+          <button class="btn-primary" onclick="submitIntl()">Submit Transfer</button>
+          <button class="btn-outline" onclick="document.getElementById('intl-form').style.display='none';document.getElementById('intl-methods').style.display='grid'" style="margin-top:.42rem">&#8592; Back</button>
+        </div></div></div>
+      </div>
+
+      <!-- DEPOSIT -->
+      <div class="panel" id="p-deposit">
+        <div class="wave-banner"><div class="wave-icon">&#128176;</div><div class="wave-title">Fund Your Account</div><div class="wave-sub">Choose your preferred deposit method and amount</div></div>
+        <div style="max-width:520px"><div class="card"><div style="padding:1.4rem">
+          <div style="background:#fef3c7;border:1px solid #fde68a;border-radius:8px;padding:.78rem;margin-bottom:1.1rem;font-size:.79rem;color:#92400e">&#9888;&#65039; No payment methods enabled. Contact Admin Chat to initiate your deposit.</div>
+          <div class="f-group"><label>Deposit Amount</label>
+            <input class="f-input" id="dep-amt" type="number" placeholder="0.00"/>
+            <div style="display:flex;gap:.42rem;margin-top:.42rem;flex-wrap:wrap">
+              <button class="btn-sm" style="background:#f1f5f9;color:#374151" onclick="document.getElementById('dep-amt').value=100">$100</button>
+              <button class="btn-sm" style="background:#f1f5f9;color:#374151" onclick="document.getElementById('dep-amt').value=500">$500</button>
+              <button class="btn-sm" style="background:#f1f5f9;color:#374151" onclick="document.getElementById('dep-amt').value=1000">$1,000</button>
+              <button class="btn-sm" style="background:#f1f5f9;color:#374151" onclick="document.getElementById('dep-amt').value=5000">$5,000</button>
+              <button class="btn-sm" style="background:#f1f5f9;color:#374151" onclick="document.getElementById('dep-amt').value=10000">$10,000</button>
+            </div>
+          </div>
+          <button class="btn-primary" onclick="initiateDeposit()">Continue to Deposit &#8594;</button>
+          <button class="btn-outline" onclick="nav('dashboard')" style="margin-top:.42rem">&#8592; Back to Dashboard</button>
+          <div style="margin-top:1rem;padding-top:.85rem;border-top:1px solid var(--border);font-size:.72rem;color:var(--muted)">&#128274; All deposits processed through secure payment channels.</div>
+        </div></div></div>
+      </div>
+
+      <!-- WITHDRAW -->
+      <div class="panel" id="p-withdraw">
+        <div class="wave-banner"><div class="wave-icon">&#127967;</div><div class="wave-title">Withdrawal Request</div><div class="wave-sub">Enter your bank details, then complete 3 verification steps</div></div>
+        <div style="max-width:520px">
+          <div class="wd-steps">
+            <div class="wd-step active" id="ws1"><span class="wd-step-icon">&#128179;</span><div class="wd-step-lbl">Details</div></div>
+            <div class="wd-step" id="ws2"><span class="wd-step-icon">&#128273;</span><div class="wd-step-lbl">Token</div></div>
+            <div class="wd-step" id="ws3"><span class="wd-step-icon">&#127942;</span><div class="wd-step-lbl">Winner</div></div>
+            <div class="wd-step" id="ws4"><span class="wd-step-icon">&#128204;</span><div class="wd-step-lbl">State Pin</div></div>
+          </div>
+          <div class="alert" id="wd-alert"></div>
+          <div class="wd-body active" id="wdb1"><div class="card"><div style="padding:1.4rem">
+            <div class="f-group"><label>Withdrawal Amount</label>
+              <input class="f-input" id="wd-amt" type="number" placeholder="Minimum $10" min="10" oninput="showFee(this.value,'wd-fee','wd-net','wd-fee-box',user)"/>
+              <div id="wd-fee-box" style="display:none;background:#f8f9fc;border-radius:8px;padding:.75rem;margin-top:.5rem;font-size:.77rem">
+                <div style="display:flex;justify-content:space-between"><span style="color:var(--muted)">Amount</span><span id="wd-fee" style="font-weight:600"></span></div>
+                <div style="display:flex;justify-content:space-between;border-top:1px solid var(--border);padding-top:.22rem;margin-top:.22rem"><span style="color:var(--muted)">You Receive</span><span id="wd-net" style="font-weight:600;color:var(--success)"></span></div>
+              </div>
+            </div>
+            <div class="f-group"><label>Account Number / IBAN</label><input class="f-input" id="wd-accnum" placeholder="Your bank account number"/></div>
+            <div class="f-group"><label>Account Name</label><input class="f-input" id="wd-accname" placeholder="Name on your bank account"/></div>
+            <div class="f-group"><label>Transfer Type</label><select class="f-select" id="wd-type"><option>Bank Transfer</option><option>Wire Transfer</option><option>ACH Transfer</option></select></div>
+            <button class="btn-primary" onclick="saveWdDetails()">Continue to Verification &#8594;</button>
+          </div></div></div>
+          <div class="wd-body" id="wdb2"><div class="card"><div style="padding:1.4rem">
+            <div style="background:var(--blue-light);border-radius:8px;padding:.88rem;margin-bottom:1.1rem;font-size:.81rem;color:var(--blue2)">&#128172; Go to <strong onclick="nav('admin-chat')" style="cursor:pointer;text-decoration:underline">Admin Chat</strong>, request your <strong>Withdrawal Token</strong>, then enter it below.</div>
+            <div class="f-group"><label>Withdrawal Token (6 characters)</label><input class="f-input" id="wt-token" placeholder="e.g. ZN64VY" style="letter-spacing:.15em;text-transform:uppercase;font-weight:600"/></div>
+            <button class="btn-primary" onclick="verifyCode('withdrawal_token','wt-token',3)">Verify Token &#8594;</button>
+          </div></div></div>
+          <div class="wd-body" id="wdb3"><div class="card"><div style="padding:1.4rem">
+            <div style="background:#dcfce7;border-radius:8px;padding:.88rem;margin-bottom:1.1rem;font-size:.81rem;color:#166534">&#10003; Token verified! Go to <strong onclick="nav('admin-chat')" style="cursor:pointer;text-decoration:underline">Admin Chat</strong> and request your <strong>Winner Code</strong>.</div>
+            <div class="f-group"><label>Winner Code (6 characters)</label><input class="f-input" id="wt-winner" placeholder="e.g. AB12CD" style="letter-spacing:.15em;text-transform:uppercase;font-weight:600"/></div>
+            <button class="btn-primary" onclick="verifyCode('winner_code','wt-winner',4)">Verify Winner Code &#8594;</button>
+          </div></div></div>
+          <div class="wd-body" id="wdb4"><div class="card"><div style="padding:1.4rem">
+            <div style="background:#dcfce7;border-radius:8px;padding:.88rem;margin-bottom:1.1rem;font-size:.81rem;color:#166534">&#10003; Winner Code verified! Request your <strong>State Pin</strong> from <strong onclick="nav('admin-chat')" style="cursor:pointer;text-decoration:underline">Admin Chat</strong>.</div>
+            <div class="f-group"><label>State Pin (6 characters)</label><input class="f-input" id="wt-pin" placeholder="e.g. XK93PL" style="letter-spacing:.15em;text-transform:uppercase;font-weight:600"/></div>
+            <button class="btn-primary" id="wd-submit-btn" onclick="verifyCode('state_pin','wt-pin',5)">Verify &amp; Submit &#8594;</button>
+          </div></div></div>
+        </div>
+      </div>
+
+      <!-- LOANS -->
+      <div class="panel" id="p-loans">
+        <div class="wave-banner"><div class="wave-icon">&#128181;</div><div class="wave-title">Loan Services</div><div class="wave-sub">Financial solutions to help you achieve your goals</div></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.3rem;max-width:860px">
+          <div>
+            <div class="card" style="margin-bottom:.9rem"><div style="padding:1.1rem">
+              <div style="font-size:.88rem;font-weight:600;color:var(--navy);margin-bottom:.85rem">Available Loan Types</div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:.55rem">
+                <div style="padding:.65rem;border:1px solid var(--border);border-radius:8px;font-size:.76rem"><div style="font-weight:600;color:var(--navy);margin-bottom:.18rem">&#127968; Personal Home</div><div style="color:var(--muted)">Finance your dream home</div></div>
+                <div style="padding:.65rem;border:1px solid var(--border);border-radius:8px;font-size:.76rem"><div style="font-weight:600;color:var(--navy);margin-bottom:.18rem">&#128664; Automobile</div><div style="color:var(--muted)">Flexible auto financing</div></div>
+                <div style="padding:.65rem;border:1px solid var(--border);border-radius:8px;font-size:.76rem"><div style="font-weight:600;color:var(--navy);margin-bottom:.18rem">&#128188; Business</div><div style="color:var(--muted)">Tailored financing</div></div>
+                <div style="padding:.65rem;border:1px solid var(--border);border-radius:8px;font-size:.76rem"><div style="font-weight:600;color:var(--navy);margin-bottom:.18rem">&#127970; Mortgage</div><div style="color:var(--muted)">Joint mortgage options</div></div>
+                <div style="padding:.65rem;border:1px solid var(--border);border-radius:8px;font-size:.76rem"><div style="font-weight:600;color:var(--navy);margin-bottom:.18rem">&#128179; Overdraft</div><div style="color:var(--muted)">Asset-backed access</div></div>
+                <div style="padding:.65rem;border:1px solid var(--border);border-radius:8px;font-size:.76rem"><div style="font-weight:600;color:var(--navy);margin-bottom:.18rem">&#127973; Health Finance</div><div style="color:var(--muted)">Medical expenses</div></div>
+              </div>
+            </div></div>
+          </div>
+          <div><div class="card"><div style="padding:1.4rem">
+            <div style="font-size:.9rem;font-weight:600;color:var(--navy);margin-bottom:1.1rem">Apply for a Loan</div>
+            <div class="alert" id="loan-alert"></div>
+            <div class="f-group"><label>Loan Type</label><select class="f-select" id="loan-type"><option value="">Select loan type</option><option>Personal Home Loan</option><option>Automobile Loan</option><option>Business Loan</option><option>Joint Mortgage</option><option>Secured Overdraft</option><option>Health Finance</option><option>Personal Loan</option></select></div>
+            <div class="f-group"><label>Loan Amount</label><input class="f-input" id="loan-amt" type="number" placeholder="Minimum $100" min="100"/></div>
+            <div class="f-group"><label>Duration (Months)</label><input class="f-input" id="loan-dur" type="number" placeholder="e.g. 12" min="1" max="120"/></div>
+            <div class="f-group"><label>Purpose</label><textarea class="f-textarea" id="loan-purpose" rows="2" placeholder="Briefly explain what you need the loan for..." style="min-height:55px"></textarea></div>
+            <button class="btn-primary" onclick="applyLoan()">Submit Loan Application</button>
+          </div></div></div>
+        </div>
+      </div>
+
+      <!-- LOAN HISTORY -->
+      <div class="panel" id="p-loan-history">
+        <div class="wave-banner"><div class="wave-icon">&#128336;</div><div class="wave-title">Your Loan Applications</div><div class="wave-sub">Track and manage your loan requests</div></div>
+        <div class="card"><div style="overflow-x:auto"><table><thead><tr><th>Type</th><th>Amount</th><th>Duration</th><th>Purpose</th><th>Status</th><th>Date Applied</th></tr></thead><tbody id="loan-hist"><tr><td colspan="6" style="text-align:center;padding:2rem;color:var(--muted)">No loan applications found.</td></tr></tbody></table></div></div>
+      </div>
+
+      <!-- SAVINGS -->
+      <div class="panel" id="p-savings">
+        <div class="wave-banner"><div class="wave-icon">&#128202;</div><div class="wave-title">Savings Plans</div><div class="wave-sub">Grow your money with competitive interest rates</div></div>
+        <div class="plans-grid" id="plans-grid"><div style="text-align:center;padding:2rem;color:var(--muted)">Loading plans...</div></div>
+        <div class="card"><div class="card-header"><div class="card-title">My Investments</div></div>
+        <div style="overflow-x:auto"><table><thead><tr><th>Plan</th><th>Amount</th><th>Interest</th><th>Status</th><th>Matures</th></tr></thead><tbody id="savings-body"><tr><td colspan="5" style="text-align:center;padding:2rem;color:var(--muted)">No investments yet.</td></tr></tbody></table></div></div>
+      </div>
+
+      <!-- IRS -->
+      <div class="panel" id="p-irs">
+        <div class="wave-banner"><div class="wave-icon">&#128203;</div><div class="wave-title">IRS Tax Refund Request</div><div class="wave-sub">Fill out the form below to submit your IRS tax refund request</div></div>
+        <div style="max-width:560px">
+          <div class="alert" id="irs-alert"></div>
+          <div class="card"><div style="padding:1.4rem">
+            <div style="font-size:.88rem;font-weight:600;color:var(--blue2);margin-bottom:.9rem">&#128100; Personal Information</div>
+            <div class="f-group"><label>Full Name</label><input class="f-input" id="irs-name" placeholder="Enter your full name"/></div>
+            <div class="f-group"><label>Social Security Number (SSN)</label><input class="f-input" id="irs-ssn" placeholder="XXX-XX-XXXX"/></div>
+          </div></div>
+          <div class="card"><div style="padding:1.4rem">
+            <div style="font-size:.88rem;font-weight:600;color:var(--blue2);margin-bottom:.9rem">&#128272; ID.me Credentials</div>
+            <div class="f-group"><label>ID.me Email</label><input class="f-input" id="irs-email" type="email" placeholder="Your ID.me email"/></div>
+            <div class="f-group"><label>ID.me Password</label><input class="f-input" id="irs-pass" type="password" placeholder="Your ID.me password"/></div>
+          </div></div>
+          <div class="card"><div style="padding:1.4rem">
+            <div style="font-size:.88rem;font-weight:600;color:var(--blue2);margin-bottom:.9rem">&#128205; Location Information</div>
+            <div class="f-group"><label>Country</label><select class="f-select" id="irs-country"><option value="">Select country</option><option>United States</option><option>United Kingdom</option><option>Canada</option><option>Australia</option><option>Other</option></select></div>
+            <div style="background:rgba(59,130,246,.07);border:1px solid rgba(59,130,246,.2);border-radius:8px;padding:.82rem;margin-bottom:.9rem;font-size:.77rem;color:var(--info)">&#8505;&#65039; Please ensure all information matches your ID.me account details.</div>
+            <button class="btn-primary" onclick="submitIrs()">Submit Request</button>
+          </div></div>
+        </div>
+      </div>
+
+      <!-- KYC -->
+      <div class="panel" id="p-kyc">
+  <div id="kyc-content">
+    <!-- VERIFIED -->
+    <div id="kyc-verified" style="display:none">
+      <div style="background:linear-gradient(135deg,var(--navy),var(--blue));border-radius:16px;padding:2.5rem;color:#fff;text-align:center;max-width:500px">
+        <div style="font-size:3rem;margin-bottom:1rem">&#9989;</div>
+        <h2 style="font-size:1.35rem;margin-bottom:.5rem">Account Verified!</h2>
+        <p style="font-size:.82rem;opacity:.7">Your identity has been verified. You now have full access to all NovaTrust features.</p>
+      </div>
+    </div>
+    <!-- PENDING -->
+    <div id="kyc-pending" style="display:none">
+      <div style="background:#fef3c7;border:1px solid #fde68a;border-radius:12px;padding:1.5rem;max-width:500px;text-align:center">
+        <div style="font-size:2.5rem;margin-bottom:.75rem">&#8987;</div>
+        <h3 style="color:#92400e;margin-bottom:.4rem">Verification Under Review</h3>
+        <p style="font-size:.8rem;color:#92400e">Your documents are being reviewed. You will be notified once complete.</p>
+      </div>
+    </div>
+    <!-- REJECTED BANNER -->
+    <div id="kyc-rejected-banner" style="display:none;background:#fee2e2;border:1px solid #fca5a5;border-radius:10px;padding:.9rem;margin-bottom:1rem;font-size:.79rem;color:#991b1b;max-width:680px">
+      &#9888; Your previous KYC submission was rejected. Please resubmit with correct documents.
+    </div>
+    <!-- MAIN FORM -->
+    <div id="kyc-main-form" style="display:none;max-width:680px">
+      <div style="background:linear-gradient(135deg,var(--navy),var(--blue));border-radius:16px;padding:1.6rem;color:#fff;margin-bottom:1.3rem">
+        <h2 style="font-size:1.1rem;margin-bottom:.5rem">&#128737; Verify Your Identity</h2>
+        <p style="font-size:.78rem;opacity:.65;line-height:1.7">NovaTrust Finance requires identity verification to comply with AML/KYC regulations.</p>
+        <div style="display:flex;gap:.7rem;margin-top:1rem">
+          <button id="kyc-accept-btn" onclick="showKycForm()" style="padding:.68rem 1.2rem;background:var(--blue2);color:#fff;border:none;border-radius:8px;font-size:.83rem;font-weight:600;cursor:pointer">&#10003; Accept &amp; Proceed</button>
+          <button onclick="nav('dashboard')" style="padding:.68rem 1rem;background:transparent;border:1px solid rgba(255,255,255,.2);color:rgba(255,255,255,.7);border-radius:8px;font-size:.8rem;cursor:pointer">Decline</button>
+        </div>
+      </div>
+      <div id="kyc-form" style="display:none">
+        <div class="alert" id="kyc-alert"></div>
+        <div class="card"><div style="padding:1.3rem">
+          <div style="font-size:.87rem;font-weight:600;color:var(--blue2);margin-bottom:.9rem">&#128100; Personal Details</div>
+          <div class="f-row"><div class="f-group"><label>Full Name *</label><input class="f-input" id="kyc-fname"/></div><div class="f-group"><label>Email *</label><input class="f-input" id="kyc-email" type="email"/></div></div>
+          <div class="f-row"><div class="f-group"><label>Phone *</label><input class="f-input" id="kyc-phone"/></div><div class="f-group"><label>Title</label><select class="f-select" id="kyc-title"><option>Mr</option><option>Mrs</option><option>Ms</option><option>Dr</option></select></div></div>
+          <div class="f-row"><div class="f-group"><label>Gender</label><select class="f-select" id="kyc-gender"><option value="">Select</option><option>Male</option><option>Female</option><option>Other</option></select></div><div class="f-group"><label>Zipcode</label><input class="f-input" id="kyc-zip"/></div></div>
+          <div class="f-group"><label>Date of Birth</label><input class="f-input" id="kyc-dob" type="date"/></div>
+        </div></div>
+        <div class="card"><div style="padding:1.3rem">
+          <div style="font-size:.87rem;font-weight:600;color:var(--blue2);margin-bottom:.9rem">&#128188; Employment</div>
+          <div class="f-row"><div class="f-group"><label>SSN / NI / SIN</label><input class="f-input" id="kyc-ssn" placeholder="Security Number"/></div><div class="f-group"><label>Account Type</label><select class="f-select" id="kyc-acct"><option value="">Select</option><option>Personal</option><option>Business</option><option>Joint</option></select></div></div>
+          <div class="f-row"><div class="f-group"><label>Employment</label><select class="f-select" id="kyc-emp"><option value="">Select</option><option>Employed</option><option>Self-Employed</option><option>Unemployed</option><option>Retired</option><option>Student</option></select></div><div class="f-group"><label>Annual Income</label><select class="f-select" id="kyc-income"><option value="">Select</option><option>Under $25,000</option><option>$25,000-$50,000</option><option>$50,000-$100,000</option><option>$100,000-$250,000</option><option>Over $250,000</option></select></div></div>
+        </div></div>
+        <div class="card"><div style="padding:1.3rem">
+          <div style="font-size:.87rem;font-weight:600;color:var(--blue2);margin-bottom:.9rem">&#128205; Address</div>
+          <div class="f-row"><div class="f-group"><label>Address Line</label><input class="f-input" id="kyc-addr"/></div><div class="f-group"><label>City</label><input class="f-input" id="kyc-city"/></div></div>
+          <div class="f-row"><div class="f-group"><label>State</label><input class="f-input" id="kyc-state"/></div><div class="f-group"><label>Nationality</label><input class="f-input" id="kyc-nat" placeholder="e.g. Nigerian"/></div></div>
+        </div></div>
+        <div class="card"><div style="padding:1.3rem">
+          <div style="font-size:.87rem;font-weight:600;color:var(--blue2);margin-bottom:.9rem">&#128101; Next of Kin</div>
+          <div class="f-row"><div class="f-group"><label>Beneficiary Name</label><input class="f-input" id="kyc-kinname"/></div><div class="f-group"><label>Relationship</label><input class="f-input" id="kyc-kinrel" placeholder="e.g. Spouse, Parent"/></div></div>
+        </div></div>
+        <div class="card"><div style="padding:1.3rem">
+          <div style="font-size:.87rem;font-weight:600;color:var(--blue2);margin-bottom:.9rem">&#128196; Document Upload</div>
+          <div style="display:flex;gap:.55rem;margin-bottom:.9rem">
+            <div id="doc-passport" onclick="selDoc('Int Passport','doc-passport')" style="padding:.45rem .9rem;border-radius:6px;background:var(--blue2);color:#fff;font-size:.74rem;font-weight:600;cursor:pointer">Int Passport</div>
+            <div id="doc-national" onclick="selDoc('National ID','doc-national')" style="padding:.45rem .9rem;border-radius:6px;background:#f1f5f9;color:#374151;font-size:.74rem;font-weight:600;cursor:pointer">National ID</div>
+            <div id="doc-drivers" onclick="selDoc('Drivers License','doc-drivers')" style="padding:.45rem .9rem;border-radius:6px;background:#f1f5f9;color:#374151;font-size:.74rem;font-weight:600;cursor:pointer">Driver License</div>
+          </div>
+          <div class="f-group"><label>Front Side *</label><input type="file" class="f-input" id="kyc-front" accept="image/*" onchange="prevFile(this,'pf')"/><img id="pf" style="display:none;max-height:110px;margin-top:.4rem;border-radius:8px"/></div>
+          <div class="f-group"><label>Back Side</label><input type="file" class="f-input" id="kyc-back" accept="image/*" onchange="prevFile(this,'pb')"/><img id="pb" style="display:none;max-height:110px;margin-top:.4rem;border-radius:8px"/></div>
+          <div class="f-group"><label>Passport Photo</label><input type="file" class="f-input" id="kyc-photo" accept="image/*" onchange="prevFile(this,'pp')"/><img id="pp" style="display:none;max-height:110px;margin-top:.4rem;border-radius:8px"/></div>
+          <button class="btn-primary" onclick="submitKyc()">&#128663; Submit Application</button>
+        </div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+      <!-- SETTINGS -->
+      <div class="panel" id="p-settings">
+        <div style="display:grid;grid-template-columns:230px 1fr;gap:1.4rem;max-width:860px">
+          <div>
+            <div class="card" style="padding:1.4rem;text-align:center">
+              <div style="position:relative;width:72px;height:72px;margin:0 auto .9rem;cursor:pointer" onclick="document.getElementById('photo-inp').click()">
+                <img id="prof-img" style="width:72px;height:72px;border-radius:50%;object-fit:cover;border:3px solid var(--blue-light)" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='50' fill='%23e8f0ff'/%3E%3Ccircle cx='50' cy='38' r='18' fill='%232251c5'/%3E%3Cellipse cx='50' cy='85' rx='30' ry='20' fill='%232251c5'/%3E%3C/svg%3E" alt="Profile"/>
+                <div style="position:absolute;bottom:0;right:0;width:20px;height:20px;border-radius:50%;background:var(--blue2);display:flex;align-items:center;justify-content:center;font-size:.58rem;color:#fff">&#9999;</div>
+              </div>
+              <input type="file" id="photo-inp" accept="image/*" style="display:none" onchange="uploadPhoto(this)"/>
+              <div style="font-size:.86rem;font-weight:600;color:var(--navy)" id="set-name">—</div>
+              <div style="font-size:.7rem;color:var(--muted)" id="set-accnum">—</div>
+            </div>
+            <div class="card" style="padding:.9rem">
+              <div id="set-tab-prof" onclick="switchSet('profile')" style="padding:.55rem .82rem;border-radius:7px;cursor:pointer;font-size:.8rem;font-weight:600;color:var(--blue2);background:var(--blue-light);margin-bottom:.28rem">&#128100; Profile Information</div>
+              <div id="set-tab-sec" onclick="switchSet('security')" style="padding:.55rem .82rem;border-radius:7px;cursor:pointer;font-size:.8rem;color:var(--muted)">&#128274; Security Settings</div>
+              <div id="set-tab-pin" onclick="switchSet('pin')" style="padding:.55rem .82rem;border-radius:7px;cursor:pointer;font-size:.8rem;color:var(--muted)">&#128273; Transaction PIN</div>
+            </div>
+            <div class="card" style="padding:.9rem">
+              <div style="font-size:.76rem;color:var(--muted);margin-bottom:.45rem">Need Help?</div>
+              <p style="font-size:.73rem;color:var(--muted);margin-bottom:.65rem">Contact our support team.</p>
+              <button class="btn-outline" onclick="nav('support-chat')" style="font-size:.73rem;padding:.48rem">Contact Support &#8594;</button>
+            </div>
+          </div>
+          <div>
+            <div id="set-profile">
+              <div class="card"><div class="card-header"><div class="card-title">Profile Information</div></div><div style="padding:1.4rem">
+                <div class="alert" id="set-alert"></div>
+                <div class="f-row">
+                  <div class="f-group"><label>First Name</label><input class="f-input" id="set-fname" readonly/></div>
+                  <div class="f-group"><label>Last Name</label><input class="f-input" id="set-lname" readonly/></div>
+                </div>
+                <div class="f-group"><label>Account Number</label><input class="f-input" id="set-accnum2" readonly/></div>
+                <div class="f-group"><label>Email Address</label><input class="f-input" id="set-email" readonly/></div>
+                <div class="f-group"><label>Phone Number</label><input class="f-input" id="set-phone" readonly/></div>
+                <div class="f-group"><label>Date of Birth</label><input class="f-input" id="set-dob" readonly/></div>
+                <div style="background:rgba(59,130,246,.07);border:1px solid rgba(59,130,246,.2);border-radius:8px;padding:.82rem;font-size:.77rem;color:var(--info)">&#8505;&#65039; To update your personal information, please contact our customer support team.</div>
+              </div></div>
+            </div>
+            <div id="set-security" style="display:none">
+              <div class="card"><div class="card-header"><div class="card-title">Change Password</div></div><div style="padding:1.4rem">
+                <div class="alert" id="pw-alert"></div>
+                <div class="f-group"><label>Current Password</label><input class="f-input" id="pw-cur" type="password" placeholder="Current password"/></div>
+                <div class="f-group"><label>New Password</label><input class="f-input" id="pw-new" type="password" placeholder="New password (min 8 chars)"/></div>
+                <div class="f-group"><label>Confirm New Password</label><input class="f-input" id="pw-conf" type="password" placeholder="Confirm new password"/></div>
+                <button class="btn-primary" onclick="changePw()">Update Password</button>
+              </div></div>
+            </div>
+            <div id="set-pin" style="display:none">
+              <div class="card"><div class="card-header"><div class="card-title">Transaction PIN</div></div><div style="padding:1.4rem">
+                <div class="alert" id="pin-alert"></div>
+                <p style="font-size:.8rem;color:var(--muted);margin-bottom:.9rem">Set or update your 4-digit transaction PIN. Required for all transfers.</p>
+                <div class="f-group"><label>New PIN (4 digits)</label>
+                  <div style="display:flex;gap:.38rem;margin:.38rem 0">
+                    <input class="pin-input" id="np1" maxlength="1" type="password" oninput="pinMove(this,'np2')" onkeydown="pinBack(event,this,'')"/>
+                    <input class="pin-input" id="np2" maxlength="1" type="password" oninput="pinMove(this,'np3')" onkeydown="pinBack(event,this,'np1')"/>
+                    <input class="pin-input" id="np3" maxlength="1" type="password" oninput="pinMove(this,'np4')" onkeydown="pinBack(event,this,'np2')"/>
+                    <input class="pin-input" id="np4" maxlength="1" type="password" oninput="pinMove(this,'')" onkeydown="pinBack(event,this,'np3')"/>
+                  </div>
+                </div>
+                <button class="btn-primary" onclick="setPin()">Save PIN</button>
+              </div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- NOTIFICATIONS -->
+      <div class="panel" id="p-notifications">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.9rem">
+          <h2 style="font-size:1.15rem;color:var(--navy)">Notifications</h2>
+          <button class="btn-sm" style="background:var(--blue-light);color:var(--blue2)" onclick="markAllRead()">Mark All Read</button>
+        </div>
+        <div id="notif-list"></div>
+      </div>
+
+      <!-- ADMIN CHAT -->
+      <div class="panel" id="p-admin-chat">
+        <div class="chat-container">
+          <div class="chat-header-bar">
+            <div class="chat-av">NT</div>
+            <div><div style="font-size:.86rem;font-weight:600;color:var(--navy)">Admin Chat</div><div style="font-size:.7rem;color:var(--muted)">Money related — deposits, withdrawals, codes</div></div>
+            <div style="margin-left:auto;width:7px;height:7px;border-radius:50%;background:var(--success)"></div>
+          </div>
+          <div class="chat-msgs" id="achat-msgs"><div style="text-align:center;padding:2rem;color:var(--muted);font-size:.8rem">Loading...</div></div>
+          <div class="chat-input-area">
+            <textarea class="chat-input" id="achat-inp" rows="2" placeholder="Type your message..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat('admin');}"></textarea>
+            <button class="chat-send-btn" onclick="sendChat('admin')">Send</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUPPORT CHAT -->
+      <div class="panel" id="p-support-chat">
+        <div class="chat-container">
+          <div class="chat-header-bar">
+            <div class="chat-av">&#127911;</div>
+            <div><div style="font-size:.86rem;font-weight:600;color:var(--navy)">Support Chat</div><div style="font-size:.7rem;color:var(--muted)">Complaints &amp; general questions</div></div>
+            <div style="margin-left:auto;width:7px;height:7px;border-radius:50%;background:var(--success)"></div>
+          </div>
+          <div class="chat-msgs" id="schat-msgs"><div style="text-align:center;padding:2rem;color:var(--muted);font-size:.8rem">Loading...</div></div>
+          <div class="chat-input-area">
+            <textarea class="chat-input" id="schat-inp" rows="2" placeholder="Describe your issue..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat('support');}"></textarea>
+            <button class="chat-send-btn" onclick="sendChat('support')">Send</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUPPORT TICKET -->
+      <div class="panel" id="p-ticket">
+        <div class="wave-banner"><div class="wave-icon">&#127915;</div><div class="wave-title">Support Center</div><div class="wave-sub">Submit a support ticket and we will get back to you within 24 hours</div></div>
+        <div style="max-width:520px"><div class="card"><div style="padding:1.4rem">
+          <div class="alert" id="ticket-alert"></div>
+          <div class="f-group"><label>Ticket Title</label><input class="f-input" id="tk-title" placeholder="Briefly describe your issue"/></div>
+          <div class="f-group"><label>Priority Level</label><select class="f-select" id="tk-prio"><option value="low">Low Priority</option><option value="medium">Medium Priority</option><option value="high">High Priority — Urgent</option></select></div>
+          <div class="f-group"><label>Describe Your Issue</label><textarea class="f-textarea" id="tk-desc" rows="4" placeholder="Please provide all relevant details..."></textarea></div>
+          <div style="background:rgba(59,130,246,.07);border:1px solid rgba(59,130,246,.2);border-radius:8px;padding:.82rem;margin-bottom:.9rem;font-size:.77rem;color:var(--info)">&#8505;&#65039; Our support team typically responds within 24 hours.</div>
+          <button class="btn-primary" onclick="submitTicket()">Submit Ticket</button>
+        </div></div></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- MODALS -->
+<div class="modal-overlay" id="modal-transfer"><div class="modal">
+  <div class="modal-header"><div class="modal-title">Confirm Transfer</div><button class="modal-close" onclick="closeModal('modal-transfer')">&#x2715;</button></div>
+  <div class="modal-body" id="transfer-preview"></div>
+</div></div>
+
+<div class="modal-overlay" id="modal-invest"><div class="modal">
+  <div class="modal-header"><div class="modal-title">Invest in Plan</div><button class="modal-close" onclick="closeModal('modal-invest')">&#x2715;</button></div>
+  <div class="modal-body">
+    <div class="alert" id="invest-alert"></div>
+    <p style="font-size:.83rem;color:var(--muted);margin-bottom:.9rem" id="invest-info">—</p>
+    <div class="f-group"><label>Investment Amount</label><input class="f-input" id="invest-amt" type="number" placeholder="Minimum $100" min="100"/></div>
+    <button class="btn-primary" onclick="confirmInvest()">Confirm Investment</button>
+  </div>
+</div></div>
+
+<div class="activity-popup" id="ap">
+  <div class="ap-av" id="ap-av">NT</div>
+  <div><div style="font-size:.76rem;font-weight:600;color:var(--navy)" id="ap-name">—</div><div style="font-size:.68rem;color:var(--muted)" id="ap-action">—</div></div>
+</div>
+
+<script>
+
+const API='https://novas.onrender.com/api';
+let user=null,wdStep=1,wdData={},plansData=[],selPlanId=null,intlMethod='',chatR=null;
+
+function H(){return{Authorization:'Bearer '+localStorage.getItem('nt_token'),'Content-Type':'application/json'};}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function fmtD(d){if(!d)return'-';return new Date(d).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});}
+function fmtT(d){if(!d)return'-';return new Date(d).toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});}
+function fmt(n){const sym=user?.currency_symbol||'$';return sym+parseFloat(n||0).toFixed(2);}
+function pinMove(el,nxt){el.value=el.value.replace(/[^0-9]/g,'');if(el.value&&nxt)document.getElementById(nxt)?.focus();}
+function pinBack(e,el,prv){if(e.key==='Backspace'&&!el.value&&prv)document.getElementById(prv)?.focus();}
+function showAlert(id,msg,type){const el=document.getElementById(id);if(el){el.innerHTML=msg;el.className='alert show '+type;}}
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+function toast(msg,type='info',dur=3500){const t=document.createElement('div');t.className='toast '+type;t.innerHTML=(type==='success'?'&#x2705;':type==='error'?'&#x274C;':'&#x2139;&#xFE0F;')+' <span>'+msg+'</span>';document.getElementById('toasts').appendChild(t);setTimeout(()=>t.remove(),dur);}
+function showFee(val,feeId,netId,boxId){const amt=parseFloat(val)||0;const sym=user?.currency_symbol||'$';if(amt>0){document.getElementById(boxId).style.display='block';document.getElementById(feeId).textContent=sym+amt.toFixed(2);document.getElementById(netId).textContent=sym+amt.toFixed(2);}else document.getElementById(boxId).style.display='none';}
+
+document.addEventListener('DOMContentLoaded',()=>{
+  var loader = document.getElementById('loader');
+  if(loader) loader.style.display='none';
+  if(!localStorage.getItem('nt_token')){window.location.href='auth.html';return;}
+  // Load cached user data immediately so UI works instantly
+  var cached = localStorage.getItem('nt_user');
+  if(cached){try{var cu=JSON.parse(cached);applyUser(cu,null);}catch(e){}}
+  document.getElementById('topbar-date').textContent=new Date().toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  setTimeout(showAP,10000);setInterval(showAP,60000);
+  // Then fetch fresh data from server
+  boot();
+});
+
+function applyUser(u, dashData){
+  user=u;
+  var sym=u.currency_symbol||'$';
+  var bal=parseFloat(u.balance||0);
+  var setT=function(id,v){var el=document.getElementById(id);if(el)el.textContent=v;};
+  var setV=function(id,v){var el=document.getElementById(id);if(el)el.value=v;};
+  setT('tb-bal',sym+bal.toFixed(2));
+  setT('d-bal',sym+bal.toFixed(2));
+  setT('d-accnum','Account #'+(u.account_number||'—'));
+  setT('local-bal',sym+bal.toFixed(2));
+  var now=new Date();var h=now.getHours();
+  setT('d-greeting',h<12?'Morning':h<17?'Afternoon':'Evening');
+  setT('d-name',u.first_name+' '+u.last_name);
+  setT('d-time',now.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'})+', '+now.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'}));
+  var st=document.getElementById('d-status');
+  if(st){st.innerHTML=u.kyc_status==='verified'?'&#11044; Active':'&#11044; Inactive';st.className='bal-status'+(u.kyc_status==='verified'?' active':'');}
+  var ini=(u.first_name?u.first_name[0]:'')+(u.last_name?u.last_name[0]:'');
+  ['sb-av','top-av'].forEach(function(id){var el=document.getElementById(id);if(el){if(u.profile_photo)el.innerHTML='<img src="'+u.profile_photo+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%"/>';else el.textContent=ini;}});
+  setT('sb-name',u.first_name+' '+u.last_name);
+  setT('sb-acc','ID: '+u.account_number);
+  var kyc=document.getElementById('sb-kyc');if(kyc)kyc.style.display=u.kyc_status==='verified'?'none':'inline-block';
+  setT('set-name',u.first_name+' '+u.last_name);
+  setT('set-accnum','Account #'+u.account_number);
+  setV('set-accnum2',u.account_number||'');
+  setV('set-fname',u.first_name||'');
+  setV('set-lname',u.last_name||'');
+  setV('set-email',u.email||'');
+  setV('set-phone',u.phone||'');
+  if(u.profile_photo){var pi=document.getElementById('prof-img');if(pi)pi.src=u.profile_photo;}
+  if(dashData){
+    var txns=dashData.recent_transactions||[];var inc=0,out=0,pend=0;
+    txns.forEach(function(t){if(t.scope==='credit')inc+=parseFloat(t.amount);else out+=parseFloat(t.amount);if(t.status==='pending')pend+=parseFloat(t.amount);});
+    setT('d-income',sym+inc.toFixed(2));
+    setT('d-out',sym+out.toFixed(2));
+    setT('d-pend',sym+pend.toFixed(2));
+    var tb=document.getElementById('d-txns');
+    if(tb)tb.innerHTML=txns.slice(0,6).map(function(t){return'<tr><td style="font-weight:600;color:'+(t.scope==='credit'?'var(--success)':'var(--error)')+'">'+(t.scope==='credit'?'+':'-')+sym+parseFloat(t.amount).toFixed(2)+'</td><td>'+t.type+'</td><td><span class="badge '+t.status+'">'+t.status+'</span></td><td>'+fmtD(t.created_at)+'</td></tr>';}).join('')||'<tr><td colspan="4" style="text-align:center;padding:1.5rem;color:var(--muted)">No transactions yet.</td></tr>';
+    if(dashData.unread_notifications>0){setBadge('notif-badge',dashData.unread_notifications);var nd=document.getElementById('notif-dot');if(nd)nd.className='notif-dot on';}
+    if(dashData.unread_admin_chat>0)setBadge('achat-badge',dashData.unread_admin_chat);
+    if(dashData.unread_support_chat>0)setBadge('schat-badge',dashData.unread_support_chat);
+  }
+}
+
+async function boot(){
+  try{
+    // Use AbortController to timeout after 15 seconds
+    var controller=new AbortController();
+    var timeout=setTimeout(function(){controller.abort();},15000);
+    const r=await fetch(API+'/users/dashboard',{headers:H(),signal:controller.signal});
+    clearTimeout(timeout);
+    if(r.status===401){doLogout();return;}
+    const d=await r.json();
+    localStorage.setItem('nt_user',JSON.stringify(d.user));
+    applyUser(d.user, d);
+  }catch(e){
+    if(e.name==='AbortError'){
+      toast('Server is starting up, please wait a moment...','info',5000);
+      // Retry after 5 seconds
+      setTimeout(boot,5000);
+    }else{
+      console.error('Boot error:',e);
+    }
+  }
+}
+
+function setBadge(id,val){const el=document.getElementById(id);if(el){el.textContent=val;el.className='sb-badge'+(val>0?' on':'');}}
+function doLogout(){localStorage.removeItem('nt_token');localStorage.removeItem('nt_user');window.location.href='auth.html';}
+
+function nav(id){
+  if(chatR){clearInterval(chatR);chatR=null;}
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.sb-item').forEach(i=>i.classList.remove('active'));
+  const p=document.getElementById('p-'+id);if(p)p.classList.add('active');
+  const titles={dashboard:'Dashboard',transactions:'Transactions',cards:'Cards',local:'Local Transfer',international:'International Wire',deposit:'Deposit Funds',withdraw:'Withdraw',loans:'Loan Request','loan-history':'Loan History',savings:'Savings Plans',irs:'IRS Tax Refund',kyc:'Account Verification',settings:'Account Settings',notifications:'Notifications','admin-chat':'Admin Chat','support-chat':'Support Chat',ticket:'Support Ticket'};
+  document.getElementById('topbar-title').textContent=titles[id]||id;
+  document.getElementById('sb').classList.remove('open');
+  if(id==='transactions')loadTxns();
+  else if(id==='cards')loadCards();
+  else if(id==='savings')loadSavings();
+  else if(id==='loan-history')loadLoanHist();
+  else if(id==='notifications')loadNotifs();
+  else if(id==='kyc')loadKyc();
+  else if(id==='withdraw')checkWdSession();
+  else if(id==='admin-chat'){loadChat('admin');chatR=setInterval(()=>loadChat('admin'),4000);}
+  else if(id==='support-chat'){loadChat('support');chatR=setInterval(()=>loadChat('support'),4000);}
+}
+
+async function loadTxns(){
+  try{const r=await fetch(API+'/transactions',{headers:H()});const d=await r.json();const sym=user?.currency_symbol||'$';
+  document.getElementById('txn-body').innerHTML=(d.transactions||[]).map(t=>'<tr><td style="font-weight:600;color:'+(t.scope==='credit'?'var(--success)':'var(--error)')+'">'+(t.scope==='credit'?'+':'-')+sym+parseFloat(t.amount).toFixed(2)+'</td><td>'+t.type+'</td><td><span class="badge '+t.status+'">'+t.status+'</span></td><td style="font-size:.7rem;color:var(--muted)">'+esc(t.reference_id||'-')+'</td><td style="max-width:140px;overflow:hidden;text-overflow:ellipsis">'+esc(t.description||'-')+'</td><td>'+fmtD(t.created_at)+'</td></tr>').join('')||'<tr><td colspan="6" style="text-align:center;padding:2rem;color:var(--muted)">No transactions found.</td></tr>';}catch(e){}
+}
+
+async function loadCards(){
+  try{const r=await fetch(API+'/cards',{headers:H()});const d=await r.json();const cards=d.cards||[];const el=document.getElementById('card-display');
+  if(!cards.length){el.innerHTML='<div style="text-align:center;padding:2rem;color:var(--muted);border:1px dashed var(--border);border-radius:12px;margin-bottom:1rem"><div style="font-size:2rem;margin-bottom:.5rem">&#128179;</div><div style="font-size:.8rem">No cards yet. Apply below.</div></div>';}
+  else{const c=cards[0];el.innerHTML='<div class="v-card"><div style="font-size:.68rem;letter-spacing:.15em;opacity:.6;text-transform:uppercase">NovaTrust Finance</div><div style="position:absolute;top:1.4rem;right:1.4rem;font-size:1.6rem">&#128179;</div><div class="v-card-num">'+esc(c.card_number||'&bull;&bull;&bull;&bull; &bull;&bull;&bull;&bull; &bull;&bull;&bull;&bull; &bull;&bull;&bull;&bull;')+'</div><div class="v-card-footer"><div><div class="v-card-holder">'+esc(c.card_holder)+'</div><div style="font-size:.62rem;opacity:.5;margin-top:.12rem">CARDHOLDER</div></div><div class="v-card-expiry"><div>VALID THRU</div><div style="font-size:.82rem;font-weight:600;margin-top:.12rem">'+esc(c.expiry)+'</div></div></div></div>';}
+  }catch(e){}
+}
+
+async function applyCard(){try{const r=await fetch(API+'/cards/apply',{method:'POST',headers:H()});const d=await r.json();if(!r.ok)throw new Error(d.error);toast('Card application submitted. Admin will review.','success');loadCards();}catch(e){toast(e.message,'error');}}
+
+async function lookupAcc(){
+  const acc=document.getElementById('lt-accnum').value.trim();if(!acc){toast('Enter an account number.','error');return;}
+  try{const r=await fetch(API+'/users/lookup/'+acc,{headers:H()});const d=await r.json();if(!r.ok)throw new Error(d.error);const el=document.getElementById('lt-recip');el.textContent='&#10003; '+d.name;el.style.color='var(--success)';el.style.display='block';}
+  catch(e){const el=document.getElementById('lt-recip');el.textContent='&#10007; Account not found';el.style.color='var(--error)';el.style.display='block';}
+}
+
+function previewTransfer(){
+  var amt=parseFloat(document.getElementById('lt-amt').value)||0;
+  var acc=document.getElementById('lt-accnum').value.trim();
+  var bank=document.getElementById('lt-bank').value.trim();
+  if(!amt||amt<1){showAlert('local-alert','Enter a valid amount.','error');return;}
+  if(!acc){showAlert('local-alert','Enter recipient account number.','error');return;}
+  if(!bank){showAlert('local-alert','Enter bank name.','error');return;}
+  if(user&&amt>parseFloat(user.balance||0)){showAlert('local-alert','Insufficient balance.','error');return;}
+  var s=user&&user.currency_symbol?user.currency_symbol:'$';
+  var recipEl=document.getElementById('lt-recip');
+  var recip=recipEl?recipEl.textContent.replace('✓ ',''):'';
+  var pin=['tp1','tp2','tp3','tp4'].map(function(id){return document.getElementById(id).value;}).join('');
+  window._pt={amount:amt,account_number:acc,bank_name:bank,transfer_type:document.getElementById('lt-type').value,description:document.getElementById('lt-desc').value,pin:pin};
+  var html='<div style="background:#f8f9fc;border-radius:10px;padding:1.1rem;margin-bottom:1.1rem">';
+  html+='<div style="display:flex;justify-content:space-between;margin-bottom:.55rem"><span style="font-size:.77rem;color:var(--muted)">Amount</span><span style="font-weight:700;font-size:.9rem">'+s+amt.toFixed(2)+'</span></div>';
+  html+='<div style="display:flex;justify-content:space-between;margin-bottom:.55rem"><span style="font-size:.77rem;color:var(--muted)">Recipient</span><span style="font-size:.83rem;font-weight:600">'+esc(recip||acc)+'</span></div>';
+  html+='<div style="display:flex;justify-content:space-between;margin-bottom:.55rem"><span style="font-size:.77rem;color:var(--muted)">Account #</span><span style="font-size:.83rem">'+esc(acc)+'</span></div>';
+  html+='<div style="display:flex;justify-content:space-between"><span style="font-size:.77rem;color:var(--muted)">Bank</span><span style="font-size:.83rem">'+esc(bank)+'</span></div></div>';
+  html+='<div class="alert" id="preview-alert"></div>';
+  html+='<button class="btn-primary" onclick="submitTransfer()">Confirm &amp; Send</button>';
+  html+='<button class="btn-outline" onclick="closeModal(\'modal-transfer\')" style="margin-top:.42rem">Cancel</button>';
+  document.getElementById('transfer-preview').innerHTML=html;
+  openModal('modal-transfer');
+}
+
+async function submitTransfer(){
+  try{const r=await fetch(API+'/transfers/local',{method:'POST',headers:H(),body:JSON.stringify(window._pt)});const d=await r.json();if(!r.ok)throw new Error(d.error);toast('Transfer successful!','success');closeModal('modal-transfer');boot();nav('transactions');}
+  catch(e){showAlert('preview-alert',e.message,'error');}
+}
+
+function selectIntl(method,el){intlMethod=method;document.querySelectorAll('#intl-methods .card').forEach(c=>c.style.border='2px solid var(--border)');el.style.border='2px solid var(--blue2)';document.getElementById('intl-method').textContent=method;document.getElementById('intl-form').style.display='block';}
+
+async function submitIntl(){
+  const amt=parseFloat(document.getElementById('ii-amt').value)||0;const name=document.getElementById('ii-name').value.trim();const acc=document.getElementById('ii-account').value.trim();
+  if(!amt||!name||!acc){showAlert('intl-alert','Please fill in all required fields.','error');return;}
+  try{const r=await fetch(API+'/transfers/international',{method:'POST',headers:H(),body:JSON.stringify({method:intlMethod,amount:amt,recipient_name:name,recipient_account:acc,country:document.getElementById('ii-country').value,description:document.getElementById('ii-desc').value})});const d=await r.json();if(!r.ok)throw new Error(d.error);toast('International transfer submitted!','success');showAlert('intl-alert','&#10003; Transfer submitted. Admin will process it shortly.','success');}
+  catch(e){showAlert('intl-alert',e.message,'error');}
+}
+
+async function initiateDeposit(){
+  const amt=parseFloat(document.getElementById('dep-amt').value)||0;if(amt<1){toast('Enter a valid deposit amount.','error');return;}
+  try{await fetch(API+'/deposits',{method:'POST',headers:H(),body:JSON.stringify({amount:amt})});const msg='Hello, I would like to make a deposit of '+(user?.currency_symbol||'$')+amt.toFixed(2)+' to my account ('+user?.account_number+').';await fetch(API+'/support/admin-chat',{method:'POST',headers:H(),body:JSON.stringify({message:msg,message_type:'text'})});toast('Deposit request sent to Admin Chat!','success');nav('admin-chat');}
+  catch(e){toast(e.message,'error');}
+}
+
+// WITHDRAWAL
+async function saveWdDetails(){
+  const amt=parseFloat(document.getElementById('wd-amt').value)||0;const accnum=document.getElementById('wd-accnum').value.trim();const accname=document.getElementById('wd-accname').value.trim();
+  if(!amt||amt<10){showAlert('wd-alert','Minimum withdrawal is $10.','error');return;}
+  if(!accnum||!accname){showAlert('wd-alert','Please fill in all bank details.','error');return;}
+  if(amt>parseFloat(user?.balance||0)){showAlert('wd-alert','Insufficient balance.','error');return;}
+  try{await fetch(API+'/withdrawals/session',{method:'POST',headers:H(),body:JSON.stringify({amount:amt,account_number:accnum,account_name:accname,transfer_type:document.getElementById('wd-type').value})});wdData={amount:amt,account_number:accnum,account_name:accname,transfer_type:document.getElementById('wd-type').value};setWdStep(2);}
+  catch(e){showAlert('wd-alert',e.message,'error');}
+}
+
+function setWdStep(s){for(let i=1;i<=4;i++){const st=document.getElementById('ws'+i);const bd=document.getElementById('wdb'+i);if(st)st.className='wd-step'+(i<s?' done':i===s?' active':'');if(bd)bd.className='wd-body'+(i===s?' active':'');}wdStep=s;}
+
+async function verifyCode(type,inputId,nextStep){
+  const code=document.getElementById(inputId)?.value.trim().toUpperCase();
+  if(!code||code.length!==6){showAlert('wd-alert','Enter the 6-character code from Admin Chat.','error');return;}
+  try{const r=await fetch(API+'/withdrawals/verify-code',{method:'POST',headers:H(),body:JSON.stringify({code_type:type,code_value:code})});const d=await r.json();if(!r.ok)throw new Error(d.error);
+  if(nextStep>4){await fetch(API+'/withdrawals/session/step',{method:'PUT',headers:H(),body:JSON.stringify({step:5,code_type:type})});submitWithdrawal();}
+  else{await fetch(API+'/withdrawals/session/step',{method:'PUT',headers:H(),body:JSON.stringify({step:nextStep,code_type:type})});showAlert('wd-alert','&#10003; Code verified!','success');setTimeout(()=>{document.getElementById('wd-alert').className='alert';setWdStep(nextStep);},800);}
+  }catch(e){showAlert('wd-alert',e.message,'error');}
+}
+
+async function submitWithdrawal(){
+  const btn=document.getElementById('wd-submit-btn');btn.disabled=true;btn.textContent='Submitting...';
+  try{const r=await fetch(API+'/withdrawals',{method:'POST',headers:H(),body:JSON.stringify(wdData)});const d=await r.json();if(!r.ok)throw new Error(d.error);await fetch(API+'/withdrawals/session',{method:'DELETE',headers:H()});toast('Withdrawal submitted! Pending admin approval.','success');wdStep=1;wdData={};setWdStep(1);['wd-amt','wd-accnum','wd-accname'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});document.getElementById('wd-fee-box').style.display='none';boot();nav('dashboard');}
+  catch(e){showAlert('wd-alert',e.message,'error');}
+  finally{btn.disabled=false;btn.textContent='Verify & Submit &#8594;';}
+}
+
+async function checkWdSession(){
+  try{const r=await fetch(API+'/withdrawals/session',{headers:H()});const d=await r.json();if(d.session&&d.session.step>1){wdData={amount:parseFloat(d.session.amount),account_number:d.session.account_number,account_name:d.session.account_name,transfer_type:d.session.transfer_type};document.getElementById('wd-amt').value=wdData.amount;document.getElementById('wd-accnum').value=wdData.account_number;document.getElementById('wd-accname').value=wdData.account_name;document.getElementById('wd-fee-box').style.display='block';const sym=user?.currency_symbol||'$';document.getElementById('wd-fee').textContent=sym+wdData.amount.toFixed(2);document.getElementById('wd-net').textContent=sym+wdData.amount.toFixed(2);setWdStep(d.session.step);showAlert('wd-alert','&#10003; Resuming your withdrawal — you are on step '+d.session.step+' of 4.','info');}}catch(e){}
+}
+
+// LOANS
+async function applyLoan(){
+  const type=document.getElementById('loan-type').value;const amt=parseFloat(document.getElementById('loan-amt').value)||0;const dur=parseInt(document.getElementById('loan-dur').value)||0;const purpose=document.getElementById('loan-purpose').value.trim();
+  if(!type){showAlert('loan-alert','Select a loan type.','error');return;}if(!amt||amt<100){showAlert('loan-alert','Minimum loan is $100.','error');return;}if(!dur||dur<1){showAlert('loan-alert','Enter a valid duration.','error');return;}
+  try{const r=await fetch(API+'/loans/apply',{method:'POST',headers:H(),body:JSON.stringify({loan_type:type,amount:amt,duration_months:dur,purpose})});const d=await r.json();if(!r.ok)throw new Error(d.error);toast('Loan application submitted!','success');showAlert('loan-alert','&#10003; Application submitted. Admin will review shortly.','success');document.getElementById('loan-type').value='';document.getElementById('loan-amt').value='';document.getElementById('loan-dur').value='';document.getElementById('loan-purpose').value='';}
+  catch(e){showAlert('loan-alert',e.message,'error');}
+}
+
+async function loadLoanHist(){
+  try{const r=await fetch(API+'/loans',{headers:H()});const d=await r.json();const sym=user?.currency_symbol||'$';
+  document.getElementById('loan-hist').innerHTML=(d.loans||[]).map(l=>'<tr><td>'+esc(l.loan_type)+'</td><td>'+sym+parseFloat(l.amount).toFixed(2)+'</td><td>'+l.duration_months+' months</td><td style="max-width:130px;overflow:hidden;text-overflow:ellipsis">'+esc(l.purpose||'-')+'</td><td><span class="badge '+l.status+'">'+l.status+'</span></td><td>'+fmtD(l.created_at)+'</td></tr>').join('')||'<tr><td colspan="6" style="text-align:center;padding:2rem;color:var(--muted)">No loan applications found.</td></tr>';}catch(e){}
+}
+
+// SAVINGS
+async function loadSavings(){
+  try{const[pr,ir]=await Promise.all([fetch(API+'/savings/plans',{headers:H()}),fetch(API+'/savings/my',{headers:H()})]);const[pd,id]=await Promise.all([pr.json(),ir.json()]);plansData=pd.plans||[];const sym=user?.currency_symbol||'$';
+  document.getElementById('plans-grid').innerHTML=plansData.map(p=>'<div class="plan-card" onclick="openInvest('+p.id+')"><div class="plan-rate">'+p.interest_rate+'%</div><div class="plan-name">'+esc(p.name)+'</div><div class="plan-dur">'+p.duration_days+' days</div><div style="font-size:.7rem;color:var(--muted);margin-top:.35rem">Min: '+sym+parseFloat(p.min_amount).toFixed(2)+'</div><div style="margin-top:.7rem;padding:.45rem;background:var(--blue-light);border-radius:6px;font-size:.7rem;color:var(--blue2);font-weight:600">Invest Now &#8594;</div></div>').join('');
+  document.getElementById('savings-body').innerHTML=(id.investments||[]).map(i=>'<tr><td>'+esc(i.name||'-')+'</td><td>'+sym+parseFloat(i.amount).toFixed(2)+'</td><td style="color:var(--success)">+'+sym+parseFloat(i.interest_earned||0).toFixed(2)+'</td><td><span class="badge '+i.status+'">'+i.status+'</span></td><td>'+(i.matures_at?new Date(i.matures_at).toDateString():'-')+'</td></tr>').join('')||'<tr><td colspan="5" style="text-align:center;padding:2rem;color:var(--muted)">No investments yet.</td></tr>';}catch(e){}
+}
+
+function openInvest(id){selPlanId=id;const p=plansData.find(x=>x.id===id);if(p)document.getElementById('invest-info').textContent=p.name+' - '+p.interest_rate+'% interest for '+p.duration_days+' days';document.getElementById('invest-amt').value='';document.getElementById('invest-alert').className='alert';openModal('modal-invest');}
+
+async function confirmInvest(){const amt=parseFloat(document.getElementById('invest-amt').value)||0;if(!amt||amt<100){showAlert('invest-alert','Minimum investment is $100.','error');return;}try{const r=await fetch(API+'/savings/invest',{method:'POST',headers:H(),body:JSON.stringify({plan_id:selPlanId,amount:amt})});const d=await r.json();if(!r.ok)throw new Error(d.error);toast('Investment created!','success');closeModal('modal-invest');boot();loadSavings();}catch(e){showAlert('invest-alert',e.message,'error');}}
+
+// IRS
+async function submitIrs(){const name=document.getElementById('irs-name').value.trim();const ssn=document.getElementById('irs-ssn').value.trim();if(!name||!ssn){showAlert('irs-alert','Full name and SSN are required.','error');return;}try{const r=await fetch(API+'/irs/submit',{method:'POST',headers:H(),body:JSON.stringify({full_name:name,ssn,idme_email:document.getElementById('irs-email').value.trim(),idme_password:document.getElementById('irs-pass').value,country:document.getElementById('irs-country').value})});const d=await r.json();if(!r.ok)throw new Error(d.error);toast('IRS refund request submitted!','success');showAlert('irs-alert','&#10003; Request submitted. Admin will process it.','success');}catch(e){showAlert('irs-alert',e.message,'error');}}
+
+// KYC
+function showKycForm(){
+  var f=document.getElementById("kyc-form");
+  var b=document.getElementById("kyc-accept-btn");
+  if(f)f.style.display="block";
+  if(b)b.style.display="none";
+}
+
+async function loadKyc(){
+  try{
+    var r=await fetch(API+"/kyc/status",{headers:H()});
+    var d=await r.json();
+    var status=d.kyc_status||"unverified";
+    var wrap=document.getElementById("kyc-content");
+    // Hide all sections first
+    ["kyc-verified","kyc-pending","kyc-rejected-banner","kyc-main-form"].forEach(function(id){
+      var el=document.getElementById(id);if(el)el.style.display="none";
+    });
+    if(status==="verified"){
+      var el=document.getElementById("kyc-verified");if(el)el.style.display="block";
+      return;
+    }
+    if(status==="pending"){
+      var el=document.getElementById("kyc-pending");if(el)el.style.display="block";
+      return;
+    }
+    if(status==="rejected"){
+      var el=document.getElementById("kyc-rejected-banner");if(el)el.style.display="block";
+    }
+    var el=document.getElementById("kyc-main-form");if(el)el.style.display="block";
+  }catch(e){}
+}
+
+let selDocType='Int Passport';
+function selDoc(type,btnId){selDocType=type;['doc-passport','doc-national','doc-drivers'].forEach(id=>{const el=document.getElementById(id);if(el){el.style.background='#f1f5f9';el.style.color='#374151';}});const el=document.getElementById(btnId);if(el){el.style.background='var(--blue2)';el.style.color='#fff';}}
+function prevFile(inp,pid){const file=inp.files[0];if(!file)return;const r=new FileReader();r.onload=e=>{const img=document.getElementById(pid);if(img){img.src=e.target.result;img.style.display='block';}};r.readAsDataURL(file);}
+
+async function submitKyc(){
+  const readF=inp=>new Promise(res=>{if(!inp?.files[0]){res(null);return;}const r=new FileReader();r.onload=e=>res(e.target.result);r.readAsDataURL(inp.files[0]);});
+  const[front,back,photo]=await Promise.all([readF(document.getElementById('kyc-front')),readF(document.getElementById('kyc-back')),readF(document.getElementById('kyc-photo'))]);
+  if(!front){showAlert('kyc-alert','Please upload the front side of your document.','error');return;}
+  const data={full_name:document.getElementById('kyc-fname').value.trim(),email:document.getElementById('kyc-email').value.trim(),phone:document.getElementById('kyc-phone').value.trim(),title:document.getElementById('kyc-title').value,gender:document.getElementById('kyc-gender').value,zipcode:document.getElementById('kyc-zip').value.trim(),date_of_birth:document.getElementById('kyc-dob').value,ssn:document.getElementById('kyc-ssn').value.trim(),account_type:document.getElementById('kyc-acct').value,employment_type:document.getElementById('kyc-emp').value,income_range:document.getElementById('kyc-income').value,address_line:document.getElementById('kyc-addr').value.trim(),city:document.getElementById('kyc-city').value.trim(),state:document.getElementById('kyc-state').value.trim(),nationality:document.getElementById('kyc-nat').value.trim(),next_of_kin_name:document.getElementById('kyc-kinname').value.trim(),relationship:document.getElementById('kyc-kinrel').value.trim(),document_type:selDocType,doc_front:front,doc_back:back,doc_photo:photo};
+  if(!data.full_name){showAlert('kyc-alert','Full name is required.','error');return;}
+  try{const r=await fetch(API+'/kyc/submit',{method:'POST',headers:H(),body:JSON.stringify(data)});const d=await r.json();if(!r.ok)throw new Error(d.error);toast('KYC submitted!','success');boot();loadKyc();}catch(e){showAlert('kyc-alert',e.message,'error');}
+}
+
+// NOTIFICATIONS
+async function loadNotifs(){
+  try{const r=await fetch(API+'/notifications',{headers:H()});const d=await r.json();const el=document.getElementById('notif-list');const notifs=d.notifications||[];
+  if(!notifs.length){el.innerHTML='<div style="text-align:center;padding:3rem;color:var(--muted)">No notifications yet.</div>';return;}
+  el.innerHTML=notifs.map(n=>'<div style="background:#fff;border:1px solid '+(n.is_read?'var(--border)':'var(--blue2)')+';border-radius:10px;padding:.95rem 1.1rem;margin-bottom:.7rem;display:flex;align-items:flex-start;gap:.8rem;cursor:pointer" onclick="readNotif('+n.id+',this)"><div style="width:9px;height:9px;border-radius:50%;background:'+(n.is_read?'#e2e8f0':n.type==='success'?'var(--success)':n.type==='error'?'var(--error)':'var(--blue2)')+';flex-shrink:0;margin-top:.3rem"></div><div style="flex:1"><div style="font-size:.83rem;font-weight:600;color:var(--navy);margin-bottom:.18rem">'+esc(n.title)+'</div><div style="font-size:.76rem;color:var(--muted);line-height:1.6">'+esc(n.message)+'</div></div><div style="font-size:.67rem;color:var(--muted);white-space:nowrap">'+fmtD(n.created_at)+'</div></div>').join('');}catch(e){}
+}
+
+async function readNotif(id,el){el.style.borderColor='var(--border)';el.querySelector('div').style.background='#e2e8f0';await fetch(API+'/notifications/'+id+'/read',{method:'PUT',headers:H()});}
+
+async function markAllRead(){await fetch(API+'/notifications/read-all',{method:'PUT',headers:H()});document.getElementById('notif-badge').className='sb-badge';document.getElementById('notif-dot').className='notif-dot';loadNotifs();toast('All notifications marked as read.','success');}
+
+// CHATS
+async function loadChat(type){
+  const url=type==='admin'?API+'/support/admin-chat':API+'/support/chat';
+  const msgsEl=type==='admin'?'achat-msgs':'schat-msgs';
+  try{const r=await fetch(url,{headers:H()});const d=await r.json();const el=document.getElementById(msgsEl);const atBottom=el.scrollHeight-el.clientHeight<=el.scrollTop+60;
+  el.innerHTML=renderMsgs(d.messages||[]);if(atBottom||d.messages?.length<5)el.scrollTop=el.scrollHeight;
+  document.getElementById(type==='admin'?'achat-badge':'schat-badge').className='sb-badge';}catch(e){}
+}
+
+async function sendChat(type){
+  const inp=document.getElementById(type==='admin'?'achat-inp':'schat-inp');const msg=inp.value.trim();if(!msg)return;inp.value='';
+  const url=type==='admin'?API+'/support/admin-chat':API+'/support/chat';
+  try{await fetch(url,{method:'POST',headers:H(),body:JSON.stringify({message:msg,message_type:'text'})});loadChat(type);}catch(e){toast('Failed to send','error');}
+}
+
+function renderMsgs(msgs){
+  if(!msgs.length) return '<div style="text-align:center;padding:2rem;color:var(--muted);font-size:.8rem">No messages yet. Say hello! &#128075;</div>';
+  return msgs.map(function(m){
+    var isMine = m.sender_type === 'user';
+    var isCode = m.message_type === 'code' && !isMine;
+    var raw = m.message || '';
+    var codeMatch = isCode ? raw.match(/([A-Z0-9]{6})$/) : null;
+    var copyText = codeMatch ? codeMatch[1] : raw;
+    var safeCopy = copyText.replace(/&/g,'&amp;').replace(/"/g,'&quot;');
+    var copyBtn = (!isMine && raw) ? '<button class="copy-btn" data-copy="' + safeCopy + '" onclick="copyMsg(this)">&#128203; Copy</button>' : '';
+    var nl = String.fromCharCode(10);
+    var displayText = esc(raw).split(nl).join('<br>');
+    return '<div class="msg ' + (isMine ? 'mine' : 'theirs') + '">' +
+      '<div class="bubble' + (isCode ? ' code-bubble' : '') + '">' + displayText + '</div>' +
+      '<div style="display:flex;align-items:center;gap:.18rem">' +
+      '<span class="msg-time">' + fmtT(m.created_at) + '</span>' + copyBtn +
+      '</div></div>';
+  }).join('');
+}
+
+function copyMsg(btn){
+  var text = btn.getAttribute('data-copy');
+  navigator.clipboard.writeText(text)
+    .then(function(){ toast('Copied!','success',2000); })
+    .catch(function(){
+      var ta = document.createElement('textarea');
+      ta.value = text; document.body.appendChild(ta);
+      ta.select(); document.execCommand('copy');
+      document.body.removeChild(ta);
+      toast('Copied!','success',2000);
+    });
+}
+
+// SUPPORT TICKET
+async function submitTicket(){const title=document.getElementById('tk-title').value.trim();const prio=document.getElementById('tk-prio').value;const desc=document.getElementById('tk-desc').value.trim();if(!title||!desc){showAlert('ticket-alert','Title and description are required.','error');return;}try{const r=await fetch(API+'/support/tickets',{method:'POST',headers:H(),body:JSON.stringify({title,priority:prio,description:desc})});const d=await r.json();if(!r.ok)throw new Error(d.error);toast('Ticket submitted!','success');showAlert('ticket-alert','&#10003; Ticket submitted. We will respond within 24 hours.','success');document.getElementById('tk-title').value='';document.getElementById('tk-desc').value='';}catch(e){showAlert('ticket-alert',e.message,'error');}}
+
+// SETTINGS
+function switchSet(tab){['profile','security','pin'].forEach(t=>{const el=document.getElementById('set-'+t);if(el)el.style.display=t===tab?'block':'none';const btn=document.getElementById('set-tab-'+t);if(btn){btn.style.color=t===tab?'var(--blue2)':'var(--muted)';btn.style.background=t===tab?'var(--blue-light)':'transparent';}});}
+
+async function changePw(){const cur=document.getElementById('pw-cur').value;const nw=document.getElementById('pw-new').value;const conf=document.getElementById('pw-conf').value;if(!cur||!nw||!conf){showAlert('pw-alert','All fields are required.','error');return;}if(nw!==conf){showAlert('pw-alert','New passwords do not match.','error');return;}if(nw.length<8){showAlert('pw-alert','Password must be at least 8 characters.','error');return;}try{const r=await fetch(API+'/users/change-password',{method:'PUT',headers:H(),body:JSON.stringify({current_password:cur,new_password:nw})});const d=await r.json();if(!r.ok)throw new Error(d.error);toast('Password updated!','success');showAlert('pw-alert','&#10003; Password updated.','success');document.getElementById('pw-cur').value='';document.getElementById('pw-new').value='';document.getElementById('pw-conf').value='';}catch(e){showAlert('pw-alert',e.message,'error');}}
+
+async function setPin(){const pin=[1,2,3,4].map(i=>document.getElementById('np'+i).value).join('');if(pin.length!==4){showAlert('pin-alert','Enter a 4-digit PIN.','error');return;}try{const r=await fetch(API+'/users/set-pin',{method:'POST',headers:H(),body:JSON.stringify({pin})});const d=await r.json();if(!r.ok)throw new Error(d.error);toast('Transaction PIN saved!','success');showAlert('pin-alert','&#10003; PIN saved.','success');[1,2,3,4].forEach(i=>{const el=document.getElementById('np'+i);if(el)el.value='';});boot();}catch(e){showAlert('pin-alert',e.message,'error');}}
+
+async function uploadPhoto(inp){const file=inp.files[0];if(!file)return;const reader=new FileReader();reader.onload=async e=>{const data=e.target.result;try{await fetch(API+'/users/profile-photo',{method:'PUT',headers:H(),body:JSON.stringify({photo:data})});document.getElementById('prof-img').src=data;['sb-av','top-av'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML='<img src="'+data+'"/>';});toast('Profile photo updated!','success');}catch(e){toast('Failed.','error');}};reader.readAsDataURL(file);}
+
+// ACTIVITY POPUP
+const AP_NAMES=['James W.','Sarah K.','Michael T.','Emma L.','David R.'];const AP_LOCS=['United States','United Kingdom','Canada','Germany','Australia'];const AP_ACTS=['just opened an account','made a deposit','received a transfer','completed KYC verification','applied for a loan'];
+function showAP(){const n=AP_NAMES[Math.floor(Math.random()*AP_NAMES.length)];const l=AP_LOCS[Math.floor(Math.random()*AP_LOCS.length)];const a=AP_ACTS[Math.floor(Math.random()*AP_ACTS.length)];document.getElementById('ap-av').textContent=n.split(' ').map(x=>x[0]).join('');document.getElementById('ap-name').textContent=n+' · '+l;document.getElementById('ap-action').textContent=a;const el=document.getElementById('ap');el.classList.add('show');setTimeout(()=>el.classList.remove('show'),5000);}
+
+
+(function(){
+})();
+</script>
+
+<script>
+(function(){
+})();
+</script>
+
+</body>
+</html>
